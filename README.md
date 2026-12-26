@@ -5,6 +5,14 @@ ID. YOLO11s detects people, BoT-SORT tracks them within each camera, and
 ground-plane homographies plus OSNet appearance features link them across
 cameras. The output video shows the four views and a bird's-eye floor map.
 
+## Demo
+
+[**Watch the inference video**](https://drive.google.com/file/d/1IbJr09raAskdt324BZVBCLHoaLwEsEk7/view)
+(1:58, 6-person sequence, default settings)
+
+It shows the full run, including a known error: a false seventh ID appears on the
+bird's-eye map at about 1:47. Original footage (c) CVLab - EPFL.
+
 ## Pipeline
 
 ```text
