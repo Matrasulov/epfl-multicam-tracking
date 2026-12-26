@@ -107,7 +107,7 @@ scored. This is one short sequence in one room. Extra IDs remain a known problem
 with MSMT17 weights, 7 IDs for 6 people, and with every combination 5 IDs for 4
 people on the 4-person sequence, which has no ground truth.
 
-## Tests
+## Tests and CI
 
 ```bash
 pip install -r requirements-dev.txt
@@ -115,6 +115,12 @@ ruff check . && pytest
 ```
 
 The tests use made-up data, so they need no videos or weights.
+
+| Workflow | When | What |
+|---|---|---|
+| `ci.yml` | Every push | Lint, tests, Docker image build and start |
+| `accuracy.yml` | Mondays, or by hand | Full 6-person run on a CPU; fails if IDF1 is below 93% |
+| `release.yml` | Version tag such as `v1.0.0` | Runs CI, then publishes the image to `ghcr.io` |
 
 ## Files
 

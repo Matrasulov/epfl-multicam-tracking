@@ -1,0 +1,42 @@
+name: Accuracy
+# Full 6-person run on a CPU, scored against EPFL's ground truth.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"     # Mondays, 03:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  accuracy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            constraints.txt
+      - name: Install
+        run: |
+          pip install -c constraints.txt torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -c constraints.txt -r requirements.txt
+      - uses: actions/cache@v6
+        with:
+          path: |
+            data
+            weights
+          key: epfl-6p-${{ hashFiles('download_data.sh', 'osnet.py') }}
+      - run: ./download_data.sh 6p
+      - run: python inference_multiview.py --sequence 6p --no-display
+      - run: python evaluate.py --min-idf1 0.93
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: tracks
+          path: outputs/6p_tracks.csv
+          retention-days: 14
