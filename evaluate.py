@@ -15,8 +15,9 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
+from calibration import FLOOR_AREA
+
 ROOT = Path(__file__).resolve().parent
-TOP_VIEW = (358.0, 360.0)     # EPFL's published area for the 6p sequence
 UNLABELED, OUTSIDE = -1, -2
 MAIN_DISTANCE = 30
 
@@ -48,8 +49,8 @@ def load_gt(path):
         inside = [p for p, (a, b) in span.items() if a <= f <= b]
         if any(labels[f][p] == UNLABELED for p in inside):
             continue
-        gt[f] = {p: ((labels[f][p] % gw + 0.5) * TOP_VIEW[0] / gw,
-                     (labels[f][p] // gw + 0.5) * TOP_VIEW[1] / gh)
+        gt[f] = {p: ((labels[f][p] % gw + 0.5) * FLOOR_AREA[0] / gw,
+                     (labels[f][p] // gw + 0.5) * FLOOR_AREA[1] / gh)
                  for p in inside if labels[f][p] != OUTSIDE}
     return gt
 
@@ -60,7 +61,7 @@ def load_tracks(path):
         for r in csv.DictReader(f):
             x, y = float(r["x"]), float(r["y"])
             frames.append(int(r["frame"]))
-            if 0 <= x <= TOP_VIEW[0] and 0 <= y <= TOP_VIEW[1]:
+            if 0 <= x <= FLOOR_AREA[0] and 0 <= y <= FLOOR_AREA[1]:
                 tracks[int(r["frame"])][int(r["id"])] = (x, y)
     return tracks, max(frames, default=-1)
 

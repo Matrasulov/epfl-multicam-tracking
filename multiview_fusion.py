@@ -45,6 +45,11 @@ PROMOTION_CHECK_APPEARANCE_THRESHOLD = 0.30   # for ghosts/active (some position
 PROMOTION_CHECK_FLOOR_RADIUS_MULT    = 3.0
 ACTIVE_MERGE_MIN_TIME_DIFF_SEC       = 0.5
 
+# A hit supports a NEW public ID only if it lies on the floor area and at least
+# one of its per-camera tracks did not belong to a known person within this time.
+NEW_PERSON_MIN_HITS                  = 8
+KNOWN_PERSON_MEMORY_SEC              = 10.0
+
 # Dormant matching (appearance only — position is stale)
 DORMANT_APPEARANCE_THRESHOLD         = 0.40   # stricter — no geometric backup
 
@@ -168,8 +173,11 @@ class FloorCluster:
 
 # ── Fusion ───────────────────────────────────────────────────────────────────
 class MultiviewFusion:
-    def __init__(self, device: str, reid_weights: str = "msmt17"):
+    def __init__(self, device: str, reid_weights: str = "msmt17",
+                 floor_area: Optional[tuple[float, float]] = None):
         self.device = device
+        self.floor_area = floor_area      # (width, height) from (0, 0), or no limit
+        self._last_known: dict = {}       # (cam_id, track_id) -> time it had an ID
 
         print(f"[Fusion] Loading OSNet on {device}...")
         self.osnet = osnet_x1_0(reid_weights)
@@ -515,6 +523,21 @@ class MultiviewFusion:
 
         candidate.state = FloorTrack.DELETED
 
+    def _supports_new_person(self, cluster, now) -> bool:
+        """
+        False when a detection is probably a known person in the wrong place.
+
+        When someone's feet are hidden, the box ends too high and the floor
+        position jumps, often outside the room, while the camera's own tracker
+        still follows them.
+        """
+        x, y = cluster.centroid
+        if self.floor_area is not None and not (
+                0 <= x <= self.floor_area[0] and 0 <= y <= self.floor_area[1]):
+            return False
+        return any((d["cam_id"], d["track_id"]) not in self._last_known
+                   for d in cluster.detections)
+
     # ── Main entry ────────────────────────────────────────────────────────
     def process_frame(self, all_detections, now: float) -> dict:
         """Process one time step. `now` is the VIDEO timestamp in seconds."""
@@ -523,6 +546,8 @@ class MultiviewFusion:
         else:
             dt = max(0.001, min(0.5, now - self.last_update_time))
         self.last_update_time = now
+        self._last_known = {box: t for box, t in self._last_known.items()
+                            if now - t <= KNOWN_PERSON_MEMORY_SEC}
 
         # Crop quality + score per detection
         by_cam = {}
@@ -579,6 +604,7 @@ class MultiviewFusion:
                 feature_score=cluster.best_quality_score if cluster.has_good_crop else 0.0,
                 cam_id=cam_id,
             )
+            track_obj.new_person_hits += self._supports_new_person(cluster, now)
 
         # Update revived ghosts
         for ci, ghost in cluster_to_revived_ghost.items():
@@ -637,6 +663,7 @@ class MultiviewFusion:
             )
             if cam_id is not None:
                 track.cameras_seen.add(cam_id)
+            track.new_person_hits += self._supports_new_person(cluster, now)
             self.tracks.append(track)
             cluster_to_new_track[ci] = track
             self.stats_tentative_created += 1
@@ -655,6 +682,8 @@ class MultiviewFusion:
         # Promote
         for track in self.tracks:
             if track.is_deleted or not track.ready_to_confirm:
+                continue
+            if track.new_person_hits < NEW_PERSON_MIN_HITS:
                 continue
             pgid = self._next_public_global_id
             self._next_public_global_id += 1
@@ -690,6 +719,7 @@ class MultiviewFusion:
                 if (det["cam_id"], det["track_id"]) not in result:
                     result[(det["cam_id"], det["track_id"])] = gid
 
+        self._last_known.update((box, now) for box, gid in result.items() if gid > 0)
         self._prev_clusters = clusters
         self.last_dt = dt
         return result

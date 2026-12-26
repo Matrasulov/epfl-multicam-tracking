@@ -125,6 +125,7 @@ class FloorTrack:
 
         self.age = 1
         self.hits = 1
+        self.new_person_hits = 0          # hits that support giving a NEW public ID
         self.time_since_update = 0
         self.state = self.TENTATIVE
         self.created_at = now

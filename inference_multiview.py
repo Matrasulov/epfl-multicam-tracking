@@ -19,7 +19,7 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
-from calibration import load_calibration, project_foot
+from calibration import FLOOR_AREA, load_calibration, project_foot
 from multiview_fusion import MultiviewFusion
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -352,7 +352,7 @@ def main():
           f"({fps / args.stride:.1f} steps per video second)")
     for s in states:
         s.model = load_yolo(args.detector)
-    fusion = MultiviewFusion(DEVICE, args.reid)
+    fusion = MultiviewFusion(DEVICE, args.reid, FLOOR_AREA)
     bev = BirdsEyeView(BEV_W, BEV_H)
 
     writer = None

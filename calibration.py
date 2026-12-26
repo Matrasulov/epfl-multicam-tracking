@@ -22,6 +22,9 @@ from pathlib import Path
 
 import numpy as np
 
+# Size of the tracked floor area in calibration units, from EPFL's ground truth.
+FLOOR_AREA = (358.0, 360.0)
+
 
 # ── Loader ───────────────────────────────────────────────────────────────────
 def load_calibration(path: str) -> dict:

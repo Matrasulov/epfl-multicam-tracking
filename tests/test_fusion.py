@@ -6,7 +6,7 @@ import torch
 import multiview_fusion as mf
 
 DT = 0.2
-RED, BLUE = (40, 40, 220), (220, 40, 40)       # BGR
+RED, BLUE, GREEN = (40, 40, 220), (220, 40, 40), (40, 220, 40)       # BGR
 
 
 class ColorNet(torch.nn.Module):
@@ -19,9 +19,9 @@ def fusion(monkeypatch):
     return make_fusion(monkeypatch)
 
 
-def make_fusion(monkeypatch):
+def make_fusion(monkeypatch, floor_area=None):
     monkeypatch.setattr(mf, "osnet_x1_0", lambda _: ColorNet())
-    return mf.MultiviewFusion("cpu")
+    return mf.MultiviewFusion("cpu", floor_area=floor_area)
 
 
 def seen(cam, person, xy, color):
@@ -33,7 +33,7 @@ def seen(cam, person, xy, color):
             "crop": crop, "floor": xy}
 
 
-def walk(fusion, steps, people=(0, 1), start=0):
+def walk(fusion, steps, people=(0, 1), start=0, edit=lambda dets: dets):
     """Two people walk back and forth, seen by two cameras a little apart."""
     out = []
     for i in range(start, start + steps):
@@ -41,7 +41,7 @@ def walk(fusion, steps, people=(0, 1), start=0):
         where = {0: ((60 + dx, 60), RED), 1: ((300 - dx, 300), BLUE)}
         dets = [seen(cam, p, (where[p][0][0] + 2 * cam, where[p][0][1]), where[p][1])
                 for cam in (0, 1) for p in people]
-        out.append(fusion.process_frame(dets, now=i * DT))
+        out.append(fusion.process_frame(edit(dets), now=i * DT))
     return out
 
 
@@ -61,6 +61,30 @@ def test_returning_person_gets_their_old_id(fusion, gap):
     after = walk(fusion, 30, start=100 + gap)[-1]
     assert after == before
     assert fusion.public_id_count == 2
+
+
+@pytest.mark.parametrize("area, expected", [(None, 3), ((358, 360), 2)])
+def test_no_new_id_outside_the_room(monkeypatch, area, expected):
+    fusion = make_fusion(monkeypatch, area)
+    walk(fusion, 100)
+    walk(fusion, 30, start=100,
+         edit=lambda dets: [*dets, seen(0, 2, (180, -60), GREEN)])
+    assert fusion.public_id_count == expected
+
+
+@pytest.mark.parametrize("track_id, expected", [
+    (1, 2),         # camera 0 is still following person 1: a wrong position
+    (5, 3),         # a camera track nobody had before: a new person
+])
+def test_known_camera_track_is_not_a_new_person(fusion, track_id, expected):
+    def hide_feet(dets):
+        """Camera 0 sees person 1 far from where camera 1 sees them."""
+        jumped = {**seen(0, 1, (300, 60), BLUE), "track_id": track_id}
+        return [d for d in dets if (d["cam_id"], d["track_id"]) != (0, 1)] + [jumped]
+
+    walk(fusion, 100)
+    walk(fusion, 15, start=100, edit=hide_feet)
+    assert fusion.public_id_count == expected
 
 
 def test_results_are_repeatable(monkeypatch):

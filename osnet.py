@@ -18,6 +18,8 @@ __all__ = ["osnet_x1_0"]
 
 WEIGHTS_DIR = Path(__file__).resolve().parent / "weights"
 
+NEGLIGIBLE = 1e-20
+
 # From the deep-person-reid model zoo.
 PRETRAINED = {
     # Person re-identification, trained on all of MSMT17
@@ -305,6 +307,11 @@ def load_pretrained(model, name):
     state = {k.removeprefix("module."): v for k, v in state.items()}
     # The classifier depends on the training identities and is unused here.
     state = {k: v for k, v in state.items() if not k.startswith("classifier.")}
+    # The files contain many weights so close to zero that Intel CPUs handle them
+    # about 5 times slower. Making them exactly zero does not change the features.
+    for v in state.values():
+        if v.is_floating_point():
+            v[v.abs() < NEGLIGIBLE] = 0
     missing, unexpected = model.load_state_dict(state, strict=False)
     missing = [k for k in missing if not k.startswith("classifier.")]
     if missing or unexpected:
