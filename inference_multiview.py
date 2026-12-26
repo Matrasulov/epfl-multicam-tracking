@@ -19,7 +19,7 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
-from calibration import FLOOR_AREA, load_calibration, project_foot
+from calibration import FLOOR_AREA, load_calibration, project_foot, project_point
 from multiview_fusion import MultiviewFusion
 
 warnings.filterwarnings("ignore", category=UserWarning)
@@ -38,7 +38,7 @@ NUM_CAMERAS   = 4
 OUTPUT_FOURCC = "mp4v"
 
 TILE_W, TILE_H, TITLE_H = 480, 360, 28
-BEV_W, BEV_H = 480, 480 * 2 + 28
+BEV_W, BEV_H = 480, 2 * (TILE_H + TITLE_H)
 PERSON_CLASS_ID = 0
 
 
@@ -54,8 +54,8 @@ DEVICE = resolve_device()
 
 TRACK_COLORS = [
     (54, 162, 235), (255, 99, 132), (75, 192, 192),
-    (255, 206, 86), (153, 102, 255), (255, 159, 64),
-    (83, 102, 255), (255, 99, 255), (54, 235, 162),
+    (255, 206, 86), (153, 102, 255), (80, 175, 60),
+    (83, 102, 255), (255, 99, 255), (255, 159, 64),
     (235, 54, 54),
 ]
 
@@ -139,125 +139,119 @@ def build_tile(state):
 
 
 # ── BEV ───────────────────────────────────────────────────────────────────────
-class BirdsEyeView:
-    def __init__(self, width, height):
-        self.width = width
-        self.height = height
-        self.bounds_min = np.array([float("inf"), float("inf")])
-        self.bounds_max = np.array([float("-inf"), float("-inf")])
+def put(img, text, xy, scale=0.5, color=(255, 255, 255), thick=1):
+    cv2.putText(img, text, xy, cv2.FONT_HERSHEY_SIMPLEX, scale, color, thick,
+                cv2.LINE_AA)
 
-    def update_bounds(self, fusion):
-        for t in fusion.tracks:
-            if t.is_deleted or t.is_dormant:
-                continue
-            x, y = t.position
-            if not (np.isnan(x) or np.isnan(y)):
-                self.bounds_min[0] = min(self.bounds_min[0], x)
-                self.bounds_min[1] = min(self.bounds_min[1], y)
-                self.bounds_max[0] = max(self.bounds_max[0], x)
-                self.bounds_max[1] = max(self.bounds_max[1], y)
+
+class BirdsEyeView:
+    """Fixed-scale map of the room, with the list of people below it."""
+    BG, FLOOR, GRID = (40, 40, 45), (58, 58, 64), (78, 78, 84)
+    MUTED = (180, 180, 190)
+    MARGIN = 34                      # room for the camera labels
+    TOP = 32
+    GRID_CELLS = 6
+    COASTING_STEPS = 2               # steps without a detection before it shows
+
+    def __init__(self, width, height, floor_area, cal):
+        self.width, self.height = width, height
+        self.area = floor_area
+        self.scale = (width - 2 * self.MARGIN) / max(floor_area)
+        self.x0 = int((width - floor_area[0] * self.scale) / 2)
+        self.y0 = self.TOP + self.MARGIN
+        self.x1, self.y1 = self._project(*floor_area)
+        self.cameras = {c: self._camera_label(m["ground"]) for c, m in cal.items()}
 
     def _project(self, x, y):
-        if not np.all(np.isfinite(self.bounds_min)) or \
-           not np.all(np.isfinite(self.bounds_max)):
-            return (self.width // 2, self.height // 2)
-        span = self.bounds_max - self.bounds_min
-        pad = span * 0.15
-        bmin = self.bounds_min - pad
-        bmax = self.bounds_max + pad
-        span = bmax - bmin
-        if span[0] <= 0 or span[1] <= 0:
-            return (self.width // 2, self.height // 2)
-        scale = min(self.width / span[0], self.height / span[1])
-        cx_off = (self.width - span[0] * scale) / 2.0
-        cy_off = (self.height - span[1] * scale) / 2.0
-        u = int((x - bmin[0]) * scale + cx_off)
-        v = int((y - bmin[1]) * scale + cy_off)
-        return (u, v)
+        return (int(round(self.x0 + x * self.scale)),
+                int(round(self.y0 + y * self.scale)))
 
-    def render(self, fusion):
-        canvas = np.full((self.height, self.width, 3), (40, 40, 45),
-                         dtype=np.uint8)
-        self.update_bounds(fusion)
+    def _inside(self, x, y):
+        return 0 <= x <= self.area[0] and 0 <= y <= self.area[1]
 
-        cv2.rectangle(canvas, (0, 0), (self.width, 32), (28, 28, 28), -1)
-        cv2.putText(canvas, "Bird's-Eye View",
-                     (10, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.55,
-                     (255, 255, 255), 1, cv2.LINE_AA)
-        if fusion._velocity_limit is None:
-            status = "Calibrating..."
-        else:
-            status = (f"v={fusion._velocity_limit:.0f} u/s, "
-                      f"r={fusion._cluster_radius:.0f} u")
-        cv2.putText(canvas, status, (10, self.height - 10),
-                     cv2.FONT_HERSHEY_SIMPLEX, 0.45,
-                     (180, 180, 200), 1, cv2.LINE_AA)
+    def _camera_label(self, ground):
+        """
+        Where to write a camera's name: beyond the room's edge, on the side it
+        looks from. The homography gives this direction, not the exact position.
+        """
+        near = np.array(project_point(ground, 180, 287))
+        far = np.array(project_point(ground, 180, 200))
+        away = (near - far) / np.linalg.norm(near - far)
+        center = np.array(self.area) / 2
+        # Walk from the view line towards the camera until outside the room.
+        point = near.copy()
+        while self._inside(*point):
+            point += away
+        point = np.clip(point, 0, self.area)
+        u, v = self._project(*point)
+        out = np.sign(point - center) * (np.abs(point - center) >= center - 1)
+        return int(u + out[0] * 17), int(v + out[1] * 17)
 
-        for track in fusion.tracks:
-            if not track.is_confirmed:
+    def _draw_room(self, canvas):
+        cv2.rectangle(canvas, (self.x0, self.y0), (self.x1, self.y1), self.FLOOR, -1)
+        for i in range(1, self.GRID_CELLS):
+            x, _ = self._project(self.area[0] * i / self.GRID_CELLS, 0)
+            _, y = self._project(0, self.area[1] * i / self.GRID_CELLS)
+            cv2.line(canvas, (x, self.y0), (x, self.y1), self.GRID, 1)
+            cv2.line(canvas, (self.x0, y), (self.x1, y), self.GRID, 1)
+        cv2.rectangle(canvas, (self.x0, self.y0), (self.x1, self.y1), self.MUTED, 1)
+        for cam, (u, v) in self.cameras.items():
+            cv2.circle(canvas, (u, v), 13, (28, 28, 28), -1, cv2.LINE_AA)
+            cv2.circle(canvas, (u, v), 13, self.MUTED, 1, cv2.LINE_AA)
+            put(canvas, f"C{cam}", (u - 9, v + 4), 0.42)
+
+    def _draw_people(self, canvas, people):
+        for t in people:
+            points = [self._project(*p) for p in t.history if self._inside(*p)][-20:]
+            for k, pt in enumerate(points):
+                fade = (k + 1) / len(points)
+                c = tuple(int(f + (ch - f) * fade) for ch, f in
+                          zip(color_for(t.public_global_id), self.FLOOR))
+                cv2.circle(canvas, pt, 2, c, -1, cv2.LINE_AA)
+        for t in people:
+            if not self._inside(*t.position):
                 continue
-            color = color_for(track.public_global_id)
-            history = list(track.history)
-            for k, pt in enumerate(history):
-                u, v = self._project(pt[0], pt[1])
-                fade = (k + 1) / len(history)
-                c = tuple(int(ch * fade) for ch in color)
-                cv2.circle(canvas, (u, v), 2, c, -1)
+            u, v = self._project(*t.position)
+            color = color_for(t.public_global_id)
+            if t.time_since_update > self.COASTING_STEPS:      # position is a guess
+                cv2.circle(canvas, (u, v), 14, self.FLOOR, -1, cv2.LINE_AA)
+                cv2.circle(canvas, (u, v), 14, color, 2, cv2.LINE_AA)
+            else:
+                cv2.circle(canvas, (u, v), 14, color, -1, cv2.LINE_AA)
+                cv2.circle(canvas, (u, v), 15, (255, 255, 255), 1, cv2.LINE_AA)
+            text = str(t.public_global_id)
+            (w, h), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 2)
+            for c, thick in (((30, 30, 30), 4), ((255, 255, 255), 2)):
+                put(canvas, text, (u - w // 2, v + h // 2), 0.55, c, thick)
 
-        for track in fusion.tracks:
-            if not track.is_confirmed:
-                continue
-            x, y = track.position
-            u, v = self._project(x, y)
-            color = color_for(track.public_global_id)
-            cv2.circle(canvas, (u, v), 10, color, -1)
-            cv2.circle(canvas, (u, v), 12, (255, 255, 255), 2)
-            vx, vy = track.velocity
-            if abs(vx) + abs(vy) > 1.0:
-                u2 = int(u + vx * 0.3)
-                v2 = int(v + vy * 0.3)
-                cv2.arrowedLine(canvas, (u, v), (u2, v2),
-                                (255, 255, 255), 2, tipLength=0.3)
-            cv2.putText(canvas, f"ID:{track.public_global_id}",
-                         (u + 14, v + 4),
-                         cv2.FONT_HERSHEY_SIMPLEX, 0.5,
-                         (255, 255, 255), 2, cv2.LINE_AA)
+    def _draw_list(self, canvas, people, seen_by, total):
+        y = self.y1 + self.MARGIN + 22
+        put(canvas, f"In the room: {len(people)}    Global IDs so far: {total}",
+            (self.x0, y), 0.55)
+        rows = max(1, (self.height - y - 20) // 26)
+        for k, t in enumerate(people[:2 * rows]):
+            x = self.x0 + (k // rows) * 210
+            yy = y + 30 + (k % rows) * 26
+            cams = sorted(seen_by.get(t.public_global_id, ()))
+            cv2.circle(canvas, (x + 7, yy - 5), 7, color_for(t.public_global_id), -1,
+                       cv2.LINE_AA)
+            where = " ".join(f"C{c}" for c in cams) or "not seen"
+            put(canvas, f"ID {t.public_global_id}", (x + 22, yy), 0.5)
+            put(canvas, where, (x + 72, yy), 0.45, self.MUTED)
 
-        for track in fusion.tracks:
-            if not (track.is_tentative or track.is_probationary):
-                continue
-            x, y = track.position
-            u, v = self._project(x, y)
-            cv2.circle(canvas, (u, v), 5, (0, 200, 200), 1)
-            cv2.putText(canvas, f"t{track.internal_id}",
-                         (u + 7, v + 3),
-                         cv2.FONT_HERSHEY_SIMPLEX, 0.35,
-                         (0, 200, 200), 1, cv2.LINE_AA)
-
-        for track in fusion.tracks:
-            if not track.is_ghost:
-                continue
-            x, y = track.position
-            u, v = self._project(x, y)
-            cv2.circle(canvas, (u, v), 8, (140, 140, 140), 1)
-            if track.public_global_id is not None:
-                cv2.putText(canvas, f"g{track.public_global_id}",
-                             (u + 10, v + 3),
-                             cv2.FONT_HERSHEY_SIMPLEX, 0.4,
-                             (140, 140, 140), 1, cv2.LINE_AA)
-
-        dormants = [t for t in fusion.tracks if t.is_dormant]
-        if dormants:
-            cv2.putText(canvas, f"Dormant pool: {len(dormants)}",
-                         (10, self.height - 30),
-                         cv2.FONT_HERSHEY_SIMPLEX, 0.45,
-                         (160, 100, 100), 1, cv2.LINE_AA)
-            x_offset = 10
-            for d in dormants[:8]:
-                cv2.circle(canvas, (x_offset, self.height - 50), 4,
-                            color_for(d.public_global_id), -1)
-                x_offset += 12
-
+    def render(self, fusion, gids):
+        """`gids` maps (camera, camera track) to the global ID in this step."""
+        canvas = np.full((self.height, self.width, 3), self.BG, dtype=np.uint8)
+        cv2.rectangle(canvas, (0, 0), (self.width, 28), (28, 28, 28), -1)
+        put(canvas, "Bird's-eye view", (10, 20), 0.55)
+        put(canvas, "outline = position estimated", (238, 20), 0.42, self.MUTED)
+        people = sorted(fusion.confirmed_tracks, key=lambda t: t.public_global_id)
+        seen_by = {}
+        for (cam, _), gid in gids.items():
+            seen_by.setdefault(gid, set()).add(cam)
+        self._draw_room(canvas)
+        self._draw_people(canvas, people)
+        self._draw_list(canvas, people, seen_by, fusion.public_id_count)
         return canvas
 
 
@@ -311,22 +305,10 @@ def detect(state, frame, cal):
     return result.boxes, dets
 
 
-def compose(states, bev, fusion):
+def compose(states, bev, fusion, gids):
     tiles = [build_tile(s) for s in states]
     left = np.vstack([np.hstack(tiles[:2]), np.hstack(tiles[2:])])
-    bev_img = bev.render(fusion)
-    if bev_img.shape[0] != left.shape[0]:
-        bev_img = cv2.resize(bev_img, (bev_img.shape[1], left.shape[0]))
-    composite = np.hstack([left, bev_img])
-    status = (f"Public IDs: {fusion.public_id_count}  |  "
-              f"Confirmed: {len(fusion.confirmed_tracks)}  |  "
-              f"Ghost: {sum(t.is_ghost for t in fusion.tracks)}  |  "
-              f"Dormant: {sum(t.is_dormant for t in fusion.tracks)}  |  "
-              f"Revivals (G/D): {fusion.stats_ghosts_revived}/"
-              f"{fusion.stats_dormants_revived}")
-    cv2.putText(composite, status, (110, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
-                (220, 220, 220), 1, cv2.LINE_AA)
-    return composite
+    return np.hstack([left, bev.render(fusion, gids)])
 
 
 def main():
@@ -353,7 +335,7 @@ def main():
     for s in states:
         s.model = load_yolo(args.detector)
     fusion = MultiviewFusion(DEVICE, args.reid, FLOOR_AREA)
-    bev = BirdsEyeView(BEV_W, BEV_H)
+    bev = BirdsEyeView(BEV_W, BEV_H, FLOOR_AREA, cal)
 
     writer = None
     steps = 0
@@ -381,7 +363,7 @@ def main():
                 for state, frame, b in zip(states, frames, boxes):
                     state.display_frame = annotate_camera(
                         frame, b, gids, state.cam_id)
-                composite = compose(states, bev, fusion)
+                composite = compose(states, bev, fusion, gids)
                 if writer is None:
                     h, w = composite.shape[:2]
                     writer = cv2.VideoWriter(

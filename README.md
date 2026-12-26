@@ -7,10 +7,12 @@ cameras. The output video shows the four views and a bird's-eye floor map.
 
 ## Demo
 
-[**Watch the inference video**](https://drive.google.com/file/d/14WZEy50guQoeDKSd6W6H-x7QUrNxnzyw/view)
+[**Watch the inference video**](https://drive.google.com/file/d/1JoLSObDU8e5QkC2CP_D9LYEd35Mj2Ezi/view)
 (1:58, 6-person sequence, default settings)
 
-It shows the full run: 6 people, 6 global IDs. Original footage (c) CVLab - EPFL.
+It shows the full run: 6 people, 6 global IDs. On the bird's-eye map, an outlined
+circle means the position is estimated because no camera has detected the person
+for a moment. C0 to C3 show the side each camera looks from. Original footage (c) CVLab - EPFL.
 
 ## Pipeline
 
