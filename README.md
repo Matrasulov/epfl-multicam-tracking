@@ -15,34 +15,15 @@ bird's-eye map at about 1:47. Original footage (c) CVLab - EPFL.
 
 ## Pipeline
 
-```text
- Camera 0     Camera 1     Camera 2     Camera 3
-     └────────────┴─────┬──────┴────────────┘
-                        ▼
- 1. READ FRAMES     all 4 cameras in step, every 5th frame
-                        ▼
- 2. YOLO11s         finds people (320 px, confidence 0.25)
-                        ▼
- 3. BoT-SORT        tracks people within each camera
-                        ▼
-            ┌───────────┴───────────┐
-            ▼                       ▼
- 4a. CALIBRATION             4b. OSNet (MSMT17)
- foot point → floor          person crop → appearance
- position                    features
-            └───────────┬───────────┘
-                        ▼
- 5. GROUPING        merges nearby detections from different
-                    cameras into one person
-                        ▼
- 6. FLOOR TRACKER   Kalman filter predicts movement;
-                    Hungarian matching uses position + appearance
-                        ▼
- 7. GLOBAL ID       checks lost and existing people first,
-                    then creates a new ID if none match
-                        ▼
- OUTPUT             annotated video + bird's-eye map + tracks CSV
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pipeline-dark.svg">
+  <img alt="Pipeline: four cameras are read in step, YOLO11s detects people and BoT-SORT tracks them in each camera. Calibration gives floor positions and OSNet gives appearance features. Grouping, the floor tracker and global ID matching combine the cameras, producing an annotated video and floor tracks." src="docs/pipeline-light.svg">
+</picture>
+
+YOLO11s and BoT-SORT run on each camera separately. Floor position and appearance
+are then used to link the same person across cameras. Before creating a new
+global ID, the tracker checks people it already knows, including recently lost
+ones.
 
 Best result on the 6-person sequence: **96.8% IDF1, 93.7% MOTA, 0 ID switches**,
 with 7 global IDs for 6 people. It runs at about 0.86x real time on an Apple M1
