@@ -18,6 +18,7 @@ from scipy.optimize import linear_sum_assignment
 ROOT = Path(__file__).resolve().parent
 TOP_VIEW = (358.0, 360.0)     # EPFL's published area for the 6p sequence
 UNLABELED, OUTSIDE = -1, -2
+MAIN_DISTANCE = 30
 
 
 def load_gt(path):
@@ -114,6 +115,9 @@ def main():
     ap.add_argument("--tracks", default=ROOT / "outputs" / "6p_tracks.csv")
     ap.add_argument("--gt", default=ROOT / "data" / "gt_6p.txt")
     ap.add_argument("--max-dist", type=float, nargs="+", default=[20, 30, 40])
+    ap.add_argument("--min-idf1", type=float,
+                    help=f"fail if IDF1 at {MAIN_DISTANCE} units is lower (0 to 1), "
+                         "or if the tracks do not cover every labeled frame")
     a = ap.parse_args()
     gt = load_gt(a.gt)
     tracks, last = load_tracks(a.tracks)
@@ -124,6 +128,13 @@ def main():
         for k, v in evaluate(scored, tracks, d).items():
             print(f"  {k:<12} {v:.1%}" if isinstance(v, float)
                   else f"  {k:<12} {v}")
+    if a.min_idf1 is not None:
+        idf1 = evaluate(scored, tracks, MAIN_DISTANCE)["IDF1"]
+        if len(scored) < len(gt):
+            raise SystemExit("\nFAILED: the tracks stop before the last labeled frame")
+        if idf1 < a.min_idf1:
+            raise SystemExit(f"\nFAILED: IDF1 {idf1:.1%} is below {a.min_idf1:.1%}")
+        print(f"\nPassed: IDF1 {idf1:.1%} is at least {a.min_idf1:.1%}")
 
 
 if __name__ == "__main__":

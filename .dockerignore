@@ -1,0 +1,6 @@
+*
+!*.py
+!requirements.txt
+!constraints.txt
+!botsort.yaml
+!download_data.sh

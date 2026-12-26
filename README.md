@@ -55,6 +55,31 @@ Each run writes `outputs/<sequence>_output.mp4` and
 video time, so results do not depend on processing speed. CUDA, Apple MPS or CPU
 is selected automatically.
 
+## Docker
+
+```bash
+docker compose run --rm download    # 6 people; add "4p" for the other sequence
+docker compose run --rm track       # add options such as: --sequence 6p --stride 1
+docker compose run --rm evaluate
+```
+
+Videos, weights and results stay in `data/`, `weights/` and `outputs/` on your
+computer. The image runs on the CPU. Docker cannot use the Apple GPU, so on a Mac
+the [direct setup](#setup) is faster.
+
+On Linux, create the folders first and run as your own user:
+
+```bash
+mkdir -p data weights outputs
+export HOST_UID=$(id -u) HOST_GID=$(id -g)
+```
+
+For an NVIDIA GPU with the NVIDIA Container Toolkit (not tested yet):
+
+```bash
+docker compose -f compose.yaml -f compose.gpu.yaml run --rm --build track
+```
+
 ## Evaluation
 
 EPFL provides ground truth for the 6-person sequence, labeled every 25 frames,
@@ -63,6 +88,11 @@ and ID switches on the floor plane.
 
 Results on the 6-person sequence (119 labeled frames, match distance 30 floor
 units, every 5th frame, Apple MPS):
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/benchmark-dark.svg">
+  <img alt="Dot chart of the table below. With MSMT17 weights both detectors have 0 ID switches and the highest IDF1, but create 7 global IDs for 6 people." src="docs/benchmark-light.svg">
+</picture>
 
 | Detector | OSNet weights | IDF1 | MOTA | Precision | Recall | ID switches | IDs |
 |---|---|---|---|---|---|---|---|
@@ -73,9 +103,18 @@ units, every 5th frame, Apple MPS):
 
 Select a combination with `--detector yolo11s|yolo26m` and
 `--reid msmt17|imagenet`. Predictions outside EPFL's labeled floor area are not
-scored. This is one short sequence in one room. Every combination still creates
-extra IDs: with MSMT17 weights, 7 IDs for 6 people, and 5 IDs for 4 people on the
-4-person sequence, which has no ground truth.
+scored. This is one short sequence in one room. Extra IDs remain a known problem:
+with MSMT17 weights, 7 IDs for 6 people, and with every combination 5 IDs for 4
+people on the 4-person sequence, which has no ground truth.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+ruff check . && pytest
+```
+
+The tests use made-up data, so they need no videos or weights.
 
 ## Files
 
@@ -88,6 +127,10 @@ extra IDs: with MSMT17 weights, 7 IDs for 6 people, and 5 IDs for 4 people on th
 | `osnet.py` | OSNet re-identification model |
 | `evaluate.py` | Accuracy against EPFL ground truth |
 | `benchmark.py` | Runs and scores all model combinations; writes `BENCHMARK.md` |
+| `tests/` | Tests for calibration, tracking, fusion and scoring |
+| `docs/plot_benchmark.py` | Draws the benchmark chart from `BENCHMARK.md` |
+| `Dockerfile`, `compose.yaml`, `compose.gpu.yaml` | Docker setup |
+| `constraints.txt` | Exact versions used by Docker and CI |
 | `botsort.yaml` | Per-camera tracker settings |
 | `download_data.sh` | Fetches EPFL videos, calibration and ground truth into `data/` |
 

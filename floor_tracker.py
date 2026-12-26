@@ -199,8 +199,7 @@ class FloorTrack:
             S = self.H @ self.P @ self.H.T + self.R
             K = self.P @ self.H.T @ np.linalg.inv(S)
             self.x = self.x + K @ y
-            I = np.eye(4)
-            self.P = (I - K @ self.H) @ self.P
+            self.P = (np.eye(4) - K @ self.H) @ self.P
 
         self.hits += 1
         self.time_since_update = 0

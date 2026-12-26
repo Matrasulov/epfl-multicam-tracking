@@ -115,17 +115,23 @@ def evaluate_crop_quality(crop, bbox, all_bboxes_same_cam) -> tuple[bool, str, f
     passes = True
     reason = "ok"
     if h < QUALITY_MIN_HEIGHT:
-        passes = False; reason = f"too_short({h})"
+        passes = False
+        reason = f"too_short({h})"
     elif w < QUALITY_MIN_WIDTH:
-        passes = False; reason = f"too_narrow({w})"
+        passes = False
+        reason = f"too_narrow({w})"
     elif area < QUALITY_MIN_AREA:
-        passes = False; reason = "too_small"
+        passes = False
+        reason = "too_small"
     elif aspect < QUALITY_MIN_ASPECT or aspect > QUALITY_MAX_ASPECT:
-        passes = False; reason = f"aspect({aspect:.2f})"
+        passes = False
+        reason = f"aspect({aspect:.2f})"
     elif blur_score < QUALITY_MIN_BLUR_SCORE:
-        passes = False; reason = f"blurry({blur_score:.1f})"
+        passes = False
+        reason = f"blurry({blur_score:.1f})"
     elif max_overlap > QUALITY_MAX_OVERLAP_IOU:
-        passes = False; reason = "overlap"
+        passes = False
+        reason = "overlap"
 
     # Quality score (0..1) — combines the three components
     # Even if gate fails, we compute a partial score so callers can rank
@@ -227,7 +233,7 @@ class MultiviewFusion:
         v_max = float(np.max(self._observed_velocities))
         self._velocity_limit = max(v95 * 4.0, v_max * 2.0)
         self._cluster_radius = self._velocity_limit * CLUSTER_RADIUS_RATIO
-        print(f"\n[Fusion] Calibration complete:")
+        print("\n[Fusion] Calibration complete:")
         print(f"  velocity_limit:  {self._velocity_limit:.1f} units/sec")
         print(f"  cluster_radius:  {self._cluster_radius:.1f} units\n")
 
@@ -462,7 +468,7 @@ class MultiviewFusion:
                 status = "MATCH" if why is None else f"REJECT({why})"
                 print(f"  [{k}] pub={pid} app={sim:.3f} floor={d:.0f} -> {status}")
             if not candidates:
-                print(f"  (no ghost/dormant/active confirmed tracks to check)")
+                print("  (no ghost/dormant/active confirmed tracks to check)")
 
         if not valid:
             self.stats_promo_failed_match += 1

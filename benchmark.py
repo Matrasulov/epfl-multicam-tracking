@@ -18,13 +18,12 @@ from pathlib import Path
 import torch
 import ultralytics
 
-from evaluate import evaluate, load_gt, load_tracks
+from evaluate import MAIN_DISTANCE, evaluate, load_gt, load_tracks
 
 ROOT = Path(__file__).resolve().parent
 DETECTORS = ("yolo11s", "yolo26m")
 REIDS = ("imagenet", "msmt17")
 DISTANCES = (20, 30, 40)
-MAIN_DISTANCE = 30
 VIDEO_FPS = 25.0
 
 
