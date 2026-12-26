@@ -345,6 +345,9 @@ def main():
     cal = load_calibration(str(cal_path))
     states = [CameraState(i, p) for i, p in enumerate(sources)]
     fps = states[0].src_fps
+    n_frames = int(min(s.cap.get(cv2.CAP_PROP_FRAME_COUNT) for s in states))
+    if args.max_frames is not None:
+        n_frames = min(n_frames, args.max_frames)
     print(f"Sequence {seq}  |  device {DEVICE}  |  stride {args.stride} "
           f"({fps / args.stride:.1f} steps per video second)")
     for s in states:
@@ -388,6 +391,9 @@ def main():
                         raise SystemExit(f"Cannot write video: {video_path}")
                 writer.write(composite)
                 steps += 1
+                if steps % 50 == 0:
+                    print(f"[Progress] frame {frame_idx} of {n_frames}, "
+                          f"{time.perf_counter() - started:.0f}s", flush=True)
 
                 if not args.no_display:
                     cv2.imshow("Multi-camera tracking", composite)

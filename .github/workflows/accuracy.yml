@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONUNBUFFERED: "1"     # show messages in the log as they happen
+
 jobs:
   accuracy:
     runs-on: ubuntu-latest
