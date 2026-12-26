@@ -10,8 +10,8 @@ cameras. The output video shows the four views and a bird's-eye floor map.
 [**Watch the inference video**](https://drive.google.com/file/d/1IbJr09raAskdt324BZVBCLHoaLwEsEk7/view)
 (1:58, 6-person sequence, default settings)
 
-It shows the full run, including a known error: a false seventh ID appears on the
-bird's-eye map at about 1:47. Original footage (c) CVLab - EPFL.
+The video was recorded before the extra-ID fix, so a false seventh ID appears on
+the bird's-eye map at about 1:47. Current code gives 6 IDs. Original footage (c) CVLab - EPFL.
 
 ## Pipeline
 
@@ -23,10 +23,10 @@ bird's-eye map at about 1:47. Original footage (c) CVLab - EPFL.
 YOLO11s and BoT-SORT run on each camera separately. Floor position and appearance
 are then used to link the same person across cameras. Before creating a new
 global ID, the tracker checks people it already knows, including recently lost
-ones.
+ones, and ignores positions outside the room.
 
 Best result on the 6-person sequence: **96.8% IDF1, 93.7% MOTA, 0 ID switches**,
-with 7 global IDs for 6 people. It runs at about 0.86x real time on an Apple M1
+with 6 global IDs for 6 people. It runs at about 0.90x real time on an Apple M1
 Pro. See [Evaluation](#evaluation) and [BENCHMARK.md](BENCHMARK.md).
 
 ## Setup
@@ -91,21 +91,25 @@ units, every 5th frame, Apple MPS):
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmark-dark.svg">
-  <img alt="Dot chart of the table below. With MSMT17 weights both detectors have 0 ID switches and the highest IDF1, but create 7 global IDs for 6 people." src="docs/benchmark-light.svg">
+  <img alt="Dot chart of the table below. All setups create 6 global IDs for 6 people. Three reach about 97% IDF1 with 0 ID switches; YOLO11s with ImageNet weights reaches 74% with 6." src="docs/benchmark-light.svg">
 </picture>
 
 | Detector | OSNet weights | IDF1 | MOTA | Precision | Recall | ID switches | IDs |
 |---|---|---|---|---|---|---|---|
-| YOLO11s | ImageNet | 86.0% | 91.4% | 97.6% | 95.0% | 6 | 6 |
-| YOLO26m | ImageNet | 89.4% | 92.6% | 97.0% | 96.4% | 4 | 8 |
-| YOLO11s (default) | MSMT17 (default) | **96.8%** | **93.7%** | 98.5% | 95.2% | 0 | 7 |
-| YOLO26m | MSMT17 | 95.7% | 91.4% | 96.2% | 95.2% | 0 | 7 |
+| YOLO11s | ImageNet | 74.0% | 90.3% | 98.0% | 93.5% | 6 | 6 |
+| YOLO26m | ImageNet | **97.0%** | **94.1%** | 98.7% | 95.4% | 0 | 6 |
+| YOLO11s (default) | MSMT17 (default) | 96.8% | 93.7% | 98.7% | 95.0% | 0 | 6 |
+| YOLO26m | MSMT17 | 96.9% | 93.9% | 98.7% | 95.2% | 0 | 6 |
+
+The top three are too close to rank on one sequence. YOLO11s is the default because
+it is faster. Results vary slightly between processors: on GitHub's x86
+machines the default scores 96.1% IDF1 and 92.4% MOTA, with 2 ID switches and 6 IDs.
 
 Select a combination with `--detector yolo11s|yolo26m` and
 `--reid msmt17|imagenet`. Predictions outside EPFL's labeled floor area are not
-scored. This is one short sequence in one room. Extra IDs remain a known problem:
-with MSMT17 weights, 7 IDs for 6 people, and with every combination 5 IDs for 4
-people on the 4-person sequence, which has no ground truth.
+scored. This is one short sequence in one room. The default also gives 4 IDs for 4
+people on the 4-person sequence, which has no ground truth. The rules against extra
+IDs were developed on these two sequences, so test them on your own footage.
 
 ## Tests and CI
 

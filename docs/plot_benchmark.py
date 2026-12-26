@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
-TITLE = "Person re-ID weights (MSMT17) removed all ID switches"
+TITLE = "Three of the four setups reach 97% IDF1 with no ID switches"
 DEFAULT = ("yolo11s", "msmt17")
 NAMES = {"yolo11s": "YOLO11s", "yolo26m": "YOLO26m",
          "msmt17": "MSMT17", "imagenet": "ImageNet"}
@@ -36,8 +36,8 @@ def draw(rows, theme):
     for ax, (metric, note) in zip(axes, PANELS):
         percent = "%" in rows[0][metric]
         if percent:
-            ax.set_xlim(83, 103)
-            ax.set_xticks([85, 90, 95, 100])
+            ax.set_xlim(68, 104)
+            ax.set_xticks([70, 80, 90, 100])
         elif metric == "IDs":
             ax.set_xlim(4.5, 9)
             ax.set_xticks([5, 6, 7, 8])
@@ -72,8 +72,8 @@ def draw(rows, theme):
                 transform=ax.transAxes, fontsize=12, fontweight="bold", color=ink)
         ax.text(0, 1.06, note, transform=ax.transAxes, fontsize=9.5, color=muted)
     fig.text(.015, .93, TITLE, fontsize=15, fontweight="bold", color=ink)
-    fig.text(.015, .865, "EPFL Laboratory, 6-person sequence. "
-             "Percentage axes start at 83%.", fontsize=10.5, color=muted)
+    fig.text(.015, .865, "EPFL Laboratory, 6-person sequence, on an Apple M1 Pro. "
+             "Percentage axes start at 68%.", fontsize=10.5, color=muted)
     fig.savefig(HERE / f"benchmark-{theme}.svg", facecolor=bg, metadata={"Date": None})
     plt.close(fig)
 
