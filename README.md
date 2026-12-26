@@ -7,11 +7,10 @@ cameras. The output video shows the four views and a bird's-eye floor map.
 
 ## Demo
 
-[**Watch the inference video**](https://drive.google.com/file/d/1IbJr09raAskdt324BZVBCLHoaLwEsEk7/view)
+[**Watch the inference video**](https://drive.google.com/file/d/14WZEy50guQoeDKSd6W6H-x7QUrNxnzyw/view)
 (1:58, 6-person sequence, default settings)
 
-The video was recorded before the extra-ID fix, so a false seventh ID appears on
-the bird's-eye map at about 1:47. Current code gives 6 IDs. Original footage (c) CVLab - EPFL.
+It shows the full run: 6 people, 6 global IDs. Original footage (c) CVLab - EPFL.
 
 ## Pipeline
 
