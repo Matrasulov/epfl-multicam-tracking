@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.env
+
+# Large or third-party files: see README
+data/
+weights/*.pt
+weights/*.pth
+outputs/
+
+# Tracker weights Ultralytics may download to the working folder
+/*.pt
