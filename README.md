@@ -3,7 +3,9 @@
 Tracks people across four overlapping cameras and gives each person one global
 ID. YOLO11s detects people, BoT-SORT tracks them within each camera, and
 ground-plane homographies plus OSNet appearance features link them across
-cameras. The output video shows the four views and a bird's-eye floor map.
+cameras. The output video shows the four views and a bird's-eye floor map. A
+[desktop app](#desktop-app) plays the result next to a 3D digital twin of the room
+and shows front, side and back photos of each person.
 
 ## Demo
 
@@ -13,6 +15,40 @@ cameras. The output video shows the four views and a bird's-eye floor map.
 It shows the full run: 6 people, 6 global IDs. On the bird's-eye map, an outlined
 circle means the position is estimated because no camera has detected the person
 for a moment. C0 to C3 show the side each camera looks from. Original footage (c) CVLab - EPFL.
+
+## Desktop app
+
+![The app: four camera views with ID boxes, a 3D digital twin of the room with a figure for each person, and front, side and back photos of the selected person. Below are a timeline and one button per ID.](docs/app.jpg)
+
+```bash
+pip install -r requirements.txt -r requirements-app.txt
+./download_data.sh 6p
+python app.py
+```
+
+The first time, click **Process video**. This took about 3 minutes on an Apple M1
+Pro. After that, the app opens the saved result right away.
+
+- **Choose a person** with an ID button, or by clicking them in a camera view or in
+  the digital twin. They are highlighted everywhere.
+- **Photos** show the person's front, side and back, with up to five to choose from
+  for each. Click a large photo to go to that moment in the video.
+- **Timeline**: the colored part shows when the person is in the room, and the white
+  lines mark the photos.
+- **Keyboard**: Space plays or pauses, and the left and right arrows move one second.
+
+**Digital twin.** The room was measured once from empty video frames with
+[Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3) and aligned
+to EPFL's calibration. The furniture was then modeled by hand. The figures show each
+person's tracked position and direction; their walk is an animation, not a measured
+body pose.
+
+**Photo gallery.** Photos are chosen by walking direction, appearance and sharpness.
+YOLO11-pose then checks the view, so a front photo has to show the face. Tracking
+does not use the photos, so its results stay the same.
+
+The app and digital twin work only with the 6-person sequence, which is the one with
+a 3D room model. They run directly on your computer, not in Docker.
 
 ## Pipeline
 
@@ -39,13 +75,15 @@ pip install -r requirements.txt
 ./download_data.sh 6p       # 6 people, about 310 MB, with ground truth
 ```
 
-The YOLO11s and OSNet weights download automatically on first run if missing.
+The YOLO11s, YOLO11-pose and OSNet weights download automatically when first needed.
 
 ## Run
 
 ```bash
 python inference_multiview.py                              # 4 people, with preview
 python inference_multiview.py --sequence 6p --no-display   # 6 people, no window
+python inference_multiview.py --sequence 6p --digital-twin # also save a video with the 3D room
+python inference_multiview.py --sequence 6p --gallery      # also save photos of each person
 python evaluate.py                                         # score the 6p run
 python benchmark.py                                        # compare all setups
 ```
@@ -108,7 +146,9 @@ machines the default scores 96.1% IDF1 and 92.4% MOTA, with 2 ID switches and 6 
 
 Select a combination with `--detector yolo11s|yolo26m` and
 `--reid msmt17|imagenet`. Predictions outside EPFL's labeled floor area are not
-scored. This is one short sequence in one room. The default also gives 4 IDs for 4
+scored. The scores measure floor positions, not the labels on the camera boxes. When
+people overlap in a view, a box can briefly show the wrong ID: roughly 3% of boxes
+on this sequence, estimated from appearance. This is one short sequence in one room. The default also gives 4 IDs for 4
 people on the 4-person sequence, which has no ground truth. The rules against extra
 IDs were developed on these two sequences, so test them on your own footage.
 
@@ -119,7 +159,8 @@ pip install -r requirements-dev.txt
 ruff check . && pytest
 ```
 
-The tests use made-up data, so they need no videos or weights.
+The tests use made-up data, so they need no videos or weights. The exception is
+`tests/test_app.py`, which is skipped until the app has processed the recording.
 
 | Workflow | When | What |
 |---|---|---|
@@ -131,6 +172,10 @@ The tests use made-up data, so they need no videos or weights.
 
 | Path | Purpose |
 |---|---|
+| `app.py` | Desktop app |
+| `session.py` | Saves a run and plays it back in the app |
+| `digital_twin.py`, `assets/room_6p.npz` | 3D room and figures |
+| `gallery.py` | Chooses front, side and back photos |
 | `inference_multiview.py` | Entry point: capture, detection, display, recording |
 | `multiview_fusion.py` | Cross-camera association and global IDs |
 | `floor_tracker.py` | Floor-plane Kalman tracks and feature banks |
@@ -138,9 +183,10 @@ The tests use made-up data, so they need no videos or weights.
 | `osnet.py` | OSNet re-identification model |
 | `evaluate.py` | Accuracy against EPFL ground truth |
 | `benchmark.py` | Runs and scores all model combinations; writes `BENCHMARK.md` |
-| `tests/` | Tests for calibration, tracking, fusion and scoring |
+| `tests/` | Tests for tracking, scoring, the digital twin, the gallery and the app |
 | `docs/plot_benchmark.py` | Draws the benchmark chart from `BENCHMARK.md` |
 | `Dockerfile`, `compose.yaml`, `compose.gpu.yaml` | Docker setup |
+| `requirements-app.txt` | Extra package for the desktop app |
 | `constraints.txt` | Exact versions used by Docker and CI |
 | `botsort.yaml` | Per-camera tracker settings |
 | `download_data.sh` | Fetches EPFL videos, calibration and ground truth into `data/` |
@@ -154,3 +200,5 @@ The tests use made-up data, so they need no videos or weights.
   a Probabilistic Occupancy Map", IEEE TPAMI 30(2), 267-282, 2008.
 - OSNet: [deep-person-reid](https://github.com/KaiyangZhou/deep-person-reid)
 - YOLO: [Ultralytics](https://github.com/ultralytics/ultralytics) (AGPL-3.0)
+- Room measurement: [Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3),
+  DA3-BASE model (Apache-2.0)
