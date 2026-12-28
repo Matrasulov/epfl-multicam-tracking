@@ -9,6 +9,12 @@ shows front, side and back photos of each person.
 
 ## Demo
 
+![The desktop app playing the 6-person sequence. Each of the six people is selected in turn: they are highlighted in the four camera views and the 3D digital twin, and the photo gallery shows their front, side and back.](docs/app.gif)
+
+The [desktop app](#desktop-app), selecting each of the six people in turn. The photo
+gallery at the bottom right collects each person's best front, side and back views
+from all four cameras.
+
 [**Watch the inference video**](https://drive.google.com/file/d/1swR3XEpadgsydTmrvOHF5av9ChpiHu_G/view)
 (1:58, 6-person sequence, default settings with `--digital-twin`)
 
