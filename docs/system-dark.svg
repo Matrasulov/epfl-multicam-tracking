@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 834 912" data-reader-fit="width-first" data-layout-contract="readable-v2" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" style="--flow-cycle: 6.304s; width: 834px; height: 912px; min-width: 0px;" width="834" height="912" xmlns="http://www.w3.org/2000/svg" data-theme="dark"><style>
+<svg viewBox="0 0 866 912" data-reader-fit="width-first" data-layout-contract="readable-v2" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" style="--flow-cycle: 6.304s; width: 866px; height: 912px; min-width: 0px;" width="866" height="912" xmlns="http://www.w3.org/2000/svg" data-theme="dark"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -448,13 +448,13 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-0 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.904% { opacity: var(--flow-peak, 0.9); }
-  15.238% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  17.776%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  17.051% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  19.589%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-0 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  15.238% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  29.515%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  17.051% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  31.328%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-1 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -557,14 +557,14 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-10 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.643% { opacity: var(--flow-peak, 0.9); }
-  8.214% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  10.752%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.824% { opacity: var(--flow-peak, 0.9); }
+  9.12% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  11.659%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-10 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  8.214% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  22.491%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  9.12% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  23.398%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-11 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -634,14 +634,14 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-17 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.892% { opacity: var(--flow-peak, 0.9); }
-  9.461% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  11.999%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.904% { opacity: var(--flow-peak, 0.9); }
+  10.368% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  12.906%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-17 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  9.461% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  23.739%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  10.368% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.645%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-18 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -824,9 +824,9 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-17 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  41.211% { filter: var(--ambient-node-base-filter, none); }
-  43.115%, 47.874% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  60.248% { filter: var(--ambient-node-base-filter, none); }
+  42.118% { filter: var(--ambient-node-base-filter, none); }
+  44.021%, 48.781% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  61.155% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-18 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -884,7 +884,7 @@ svg[data-node-ui] g[data-edge-from] &gt; rect.c-mask { rx: 7px; stroke: var(--la
 svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 2px; }
 svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 3px; }
 :root, svg { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
-</style><rect x="0" y="0" width="834" height="912" fill="#020617"/><metadata id="archify-software-notices">NOTICE
+</style><rect x="0" y="0" width="866" height="912" fill="#020617"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1296,22 +1296,22 @@ opened. The complete license is preserved in
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Swimlanes -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="778" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-0" x="40" y="52" width="810" height="106" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="74" class="t-muted" font-size="10" font-weight="600">01 / In each camera</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="178" width="778" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-1" x="40" y="178" width="810" height="106" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="200" class="t-muted" font-size="10" font-weight="600">02 / Where and who</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="304" width="778" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-2" x="40" y="304" width="810" height="106" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="326" class="t-muted" font-size="10" font-weight="600">03 / Combine the cameras</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-3" x="40" y="430" width="778" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-3" x="40" y="430" width="810" height="106" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="452" class="t-muted" font-size="10" font-weight="600">04 / Results and scores</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-4" x="40" y="556" width="778" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-4" x="40" y="556" width="810" height="106" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="578" class="t-muted" font-size="10" font-weight="600">05 / 3D digital twin (dashed steps: done once, offline)</text>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-5" x="40" y="682" width="778" height="106" rx="10" class="c-lane" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-5" x="40" y="682" width="810" height="106" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="704" class="t-muted" font-size="10" font-weight="600">06 / What you see</text>
 
         <!-- Phase headers -->
@@ -1321,31 +1321,31 @@ opened. The complete license is preserved in
 
 
         <!-- Edge paths -->
-        <path data-edge-from="botsort" data-edge-to="homography" data-edge-label="feet" data-edge-key="0" data-edge-id="botsort-homography" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="452,127;436,127;436,180;306,180;306,246;290,246" d="M 452 127 L 444 127 Q 436 127 436 135 L 436 172 Q 436 180 428 180 L 314 180 Q 306 180 306 188 L 306 238 Q 306 246 298 246 L 290 246" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="botsort" data-edge-to="osnet" data-edge-label="crops" data-edge-key="1" data-edge-id="botsort-osnet" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="498,154;498,212" d="M 498 154 L 498 212" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="botsort" data-edge-to="homography" data-edge-label="feet" data-edge-key="0" data-edge-id="botsort-homography" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="484,127;468,127;468,180;306,180;306,246;290,246" d="M 484 127 L 476 127 Q 468 127 468 135 L 468 172 Q 468 180 460 180 L 314 180 Q 306 180 306 188 L 306 238 Q 306 246 298 246 L 290 246" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="botsort" data-edge-to="osnet" data-edge-label="crops" data-edge-key="1" data-edge-id="botsort-osnet" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="530,154;530,212" d="M 530 154 L 530 212" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="calib" data-edge-to="homography" data-edge-key="2" data-edge-id="calib-homography" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="150,246;198,246" d="M 150 246 L 198 246" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="csv" data-edge-to="eval" data-edge-key="3" data-edge-id="csv-eval" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="328,498;290,498" d="M 328 498 L 290 498" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="csv" data-edge-to="eval" data-edge-key="3" data-edge-id="csv-eval" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="344,498;290,498" d="M 344 498 L 290 498" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="da3" data-edge-to="model" data-edge-key="4" data-edge-id="da3-model" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="296,624;328,624" d="M 296 624 L 328 624" class="a-dashed" data-animate="edge" style="--step: 4;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
         <path data-edge-from="empty" data-edge-to="da3" data-edge-key="5" data-edge-id="empty-da3" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="160,624;192,624" d="M 160 624 L 192 624" class="a-dashed" data-animate="edge" style="--step: 5;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-        <path data-edge-from="gallery" data-edge-to="app" data-edge-label="photos" data-edge-key="6" data-edge-id="gallery-app" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="760,532;760,716" d="M 760 532 L 760 716" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="group" data-edge-to="tracker" data-edge-key="7" data-edge-id="group-tracker" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="290,372;328,372" d="M 290 372 L 328 372" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="gallery" data-edge-to="app" data-edge-label="photos" data-edge-key="6" data-edge-id="gallery-app" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="792,532;792,716" d="M 792 532 L 792 716" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="group" data-edge-to="tracker" data-edge-key="7" data-edge-id="group-tracker" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="290,372;344,372" d="M 290 372 L 344 372" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="gt" data-edge-to="eval" data-edge-key="8" data-edge-id="gt-eval" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="150,498;198,498" d="M 150 498 L 198 498" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
         <path data-edge-from="homography" data-edge-to="group" data-edge-label="positions" data-edge-key="9" data-edge-id="homography-group" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="244,280;244,338" d="M 244 280 L 244 338" class="a-emphasis" data-animate="edge" style="--step: 9;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="ids" data-edge-to="csv" data-edge-key="10" data-edge-id="ids-csv" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="452,379;436,379;436,498;420,498" d="M 452 379 L 444 379 Q 436 379 436 387 L 436 490 Q 436 498 428 498 L 420 498" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="ids" data-edge-to="labels" data-edge-key="11" data-edge-id="ids-labels" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="544,372;576,372" d="M 544 372 L 576 372" class="a-emphasis" data-animate="edge" style="--step: 11;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="labels" data-edge-to="gallery" data-edge-key="12" data-edge-id="labels-gallery" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="668,372;760,372;760,464" d="M 668 372 L 752 372 Q 760 372 760 380 L 760 464" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="labels" data-edge-to="run" data-edge-key="13" data-edge-id="labels-run" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="622,406;622,464" d="M 622 406 L 622 464" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="labels" data-edge-to="video" data-edge-key="14" data-edge-id="labels-video" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="576,379;560,379;560,498;544,498" d="M 576 379 L 568 379 Q 560 379 560 387 L 560 490 Q 560 498 552 498 L 544 498" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="model" data-edge-to="npz" data-edge-key="15" data-edge-id="model-npz" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="420,624;452,624" d="M 420 624 L 452 624" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-        <path data-edge-from="npz" data-edge-to="render" data-edge-key="16" data-edge-id="npz-render" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="544,624;576,624" d="M 544 624 L 576 624" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="osnet" data-edge-to="tracker" data-edge-label="features" data-edge-key="17" data-edge-id="osnet-tracker" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="452,246;374,246;374,338" d="M 452 246 L 382 246 Q 374 246 374 254 L 374 338" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="read" data-edge-to="yolo" data-edge-key="18" data-edge-id="read-yolo" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="290,120;328,120" d="M 290 120 L 328 120" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="render" data-edge-to="app" data-edge-key="19" data-edge-id="render-app" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="668,624;691,624;691,750;714,750" d="M 668 624 L 683 624 Q 691 624 691 632 L 691 742 Q 691 750 699 750 L 714 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="render" data-edge-to="twinvid" data-edge-key="20" data-edge-id="render-twinvid" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="622,658;622,716" d="M 622 658 L 622 716" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="run" data-edge-to="render" data-edge-key="21" data-edge-id="run-render" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="622,532;622,590" d="M 622 532 L 622 590" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="tracker" data-edge-to="ids" data-edge-key="22" data-edge-id="tracker-ids" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="420,372;452,372" d="M 420 372 L 452 372" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="ids" data-edge-to="csv" data-edge-key="10" data-edge-id="ids-csv" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="484,379;460,379;460,498;436,498" d="M 484 379 L 468 379 Q 460 379 460 387 L 460 490 Q 460 498 452 498 L 436 498" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="ids" data-edge-to="labels" data-edge-key="11" data-edge-id="ids-labels" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="576,372;608,372" d="M 576 372 L 608 372" class="a-emphasis" data-animate="edge" style="--step: 11;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="labels" data-edge-to="gallery" data-edge-key="12" data-edge-id="labels-gallery" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="700,372;792,372;792,464" d="M 700 372 L 784 372 Q 792 372 792 380 L 792 464" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="labels" data-edge-to="run" data-edge-key="13" data-edge-id="labels-run" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="654,406;654,464" d="M 654 406 L 654 464" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="labels" data-edge-to="video" data-edge-key="14" data-edge-id="labels-video" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="608,379;592,379;592,498;576,498" d="M 608 379 L 600 379 Q 592 379 592 387 L 592 490 Q 592 498 584 498 L 576 498" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="model" data-edge-to="npz" data-edge-key="15" data-edge-id="model-npz" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="452,624;484,624" d="M 452 624 L 484 624" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="npz" data-edge-to="render" data-edge-key="16" data-edge-id="npz-render" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="576,624;608,624" d="M 576 624 L 608 624" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="osnet" data-edge-to="tracker" data-edge-label="features" data-edge-key="17" data-edge-id="osnet-tracker" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="484,246;390,246;390,338" d="M 484 246 L 398 246 Q 390 246 390 254 L 390 338" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="read" data-edge-to="yolo" data-edge-key="18" data-edge-id="read-yolo" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="290,120;344,120" d="M 290 120 L 344 120" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="render" data-edge-to="app" data-edge-key="19" data-edge-id="render-app" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="700,624;723,624;723,750;746,750" d="M 700 624 L 715 624 Q 723 624 723 632 L 723 742 Q 723 750 731 750 L 746 750" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="render" data-edge-to="twinvid" data-edge-key="20" data-edge-id="render-twinvid" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="654,658;654,716" d="M 654 658 L 654 716" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="run" data-edge-to="render" data-edge-key="21" data-edge-id="run-render" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="654,532;654,590" d="M 654 532 L 654 590" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="tracker" data-edge-to="ids" data-edge-key="22" data-edge-id="tracker-ids" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="436,372;484,372" d="M 436 372 L 484 372" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="videos" data-edge-to="read" data-edge-key="23" data-edge-id="videos-read" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="152,120;198,120" d="M 152 120 L 198 120" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="yolo" data-edge-to="botsort" data-edge-key="24" data-edge-id="yolo-botsort" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="420,120;452,120" d="M 420 120 L 452 120" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="yolo" data-edge-to="botsort" data-edge-key="24" data-edge-id="yolo-botsort" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="436,120;484,120" d="M 436 120 L 484 120" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
 
         <!-- Nodes -->
         <g id="node-videos" data-node-id="videos" data-node-label="4 camera videos" tabindex="0" role="button" aria-label="Focus 4 camera videos, 6p or 4p sequence, In each camera" aria-pressed="false" data-node-kind="external" data-node-sublabel="6p or 4p sequence" data-node-tag="EPFL" data-node-context="In each camera">
@@ -1375,29 +1375,29 @@ opened. The complete license is preserved in
 
         <g id="node-yolo" data-node-id="yolo" data-node-label="YOLO11s" tabindex="0" role="button" aria-label="Focus YOLO11s, finds people, In each camera" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="finds people" data-node-tag="Ultralytics" data-node-context="In each camera">
           <title>YOLO11s · finds people · In each camera · Ultralytics</title>
-          <rect x="328" y="86" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="328" y="86" width="92" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(334 92) scale(0.6875)">
+          <rect x="344" y="86" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="344" y="86" width="92" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(350 92) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="374" y="120.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">YOLO11s</text>
-          <text x="374" y="135.1" class="t-muted" font-size="8" text-anchor="middle">finds people</text>
-        <text x="374" y="147.9" class="t-messagebus" font-size="7" text-anchor="middle">Ultralytics</text>
+          <text data-node-label="" x="390" y="120.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">YOLO11s</text>
+          <text x="390" y="135.1" class="t-muted" font-size="8" text-anchor="middle">finds people</text>
+        <text x="390" y="147.9" class="t-messagebus" font-size="7" text-anchor="middle">Ultralytics</text>
         </g>
 
         <g id="node-botsort" data-node-id="botsort" data-node-label="BoT-SORT" tabindex="0" role="button" aria-label="Focus BoT-SORT, tracks in each camera, In each camera" aria-pressed="false" data-node-kind="backend" data-node-sublabel="tracks in each camera" data-node-tag="Ultralytics" data-node-context="In each camera">
           <title>BoT-SORT · tracks in each camera · In each camera · Ultralytics</title>
-          <rect x="452" y="86" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="452" y="86" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-13;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(458 92) scale(0.6875)">
+          <rect x="484" y="86" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="484" y="86" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-13;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(490 92) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="498" y="120.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">BoT-SORT</text>
-          <text x="498" y="133.5" class="t-muted" font-size="6.6" text-anchor="middle">tracks in each camera</text>
-        <text x="498" y="145.9" class="t-backend" font-size="7" text-anchor="middle">Ultralytics</text>
+          <text data-node-label="" x="530" y="120.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">BoT-SORT</text>
+          <text x="530" y="133.5" class="t-muted" font-size="6.6" text-anchor="middle">tracks in each camera</text>
+        <text x="530" y="145.9" class="t-backend" font-size="7" text-anchor="middle">Ultralytics</text>
         </g>
 
         <g id="node-calib" data-node-id="calib" data-node-label="Calibration" tabindex="0" role="button" aria-label="Focus Calibration, one matrix per camera, Where and who" aria-pressed="false" data-node-kind="external" data-node-sublabel="one matrix per camera" data-node-tag="EPFL" data-node-context="Where and who">
@@ -1427,17 +1427,17 @@ opened. The complete license is preserved in
 
         <g id="node-osnet" data-node-id="osnet" data-node-label="OSNet" tabindex="0" role="button" aria-label="Focus OSNet, appearance features, Where and who" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="appearance features" data-node-tag="PyTorch, MSMT17" data-node-context="Where and who">
           <title>OSNet · appearance features · Where and who · PyTorch, MSMT17</title>
-          <rect x="452" y="212" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="452" y="212" width="92" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-16;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(458 218) scale(0.6875)">
+          <rect x="484" y="212" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="484" y="212" width="92" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-16;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(490 218) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="498" y="246.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">OSNet</text>
-          <text x="498" y="260.3" class="t-muted" font-size="7.3" text-anchor="middle">appearance features</text>
-        <text x="498" y="272.9" class="t-messagebus" font-size="7" text-anchor="middle">PyTorch, MSMT17</text>
+          <text data-node-label="" x="530" y="246.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">OSNet</text>
+          <text x="530" y="260.3" class="t-muted" font-size="7.3" text-anchor="middle">appearance features</text>
+        <text x="530" y="272.9" class="t-messagebus" font-size="7" text-anchor="middle">PyTorch, MSMT17</text>
         </g>
 
         <g id="node-group" data-node-id="group" data-node-label="Grouping" tabindex="0" role="button" aria-label="Focus Grouping, nearby boxes = 1 person, Combine the cameras" aria-pressed="false" data-node-kind="backend" data-node-sublabel="nearby boxes = 1 person" data-node-tag="NumPy" data-node-context="Combine the cameras">
@@ -1454,38 +1454,38 @@ opened. The complete license is preserved in
 
         <g id="node-tracker" data-node-id="tracker" data-node-label="Floor tracker" tabindex="0" role="button" aria-label="Focus Floor tracker, Kalman + Hungarian, Combine the cameras" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Kalman + Hungarian" data-node-tag="NumPy, SciPy" data-node-context="Combine the cameras">
           <title>Floor tracker · Kalman + Hungarian · Combine the cameras · NumPy, SciPy</title>
-          <rect x="328" y="338" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="328" y="338" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(334 344) scale(0.6875)">
+          <rect x="344" y="338" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="344" y="338" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(350 344) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="374" y="371.9" class="t-primary" font-size="10.7" font-weight="600" text-anchor="middle">Floor tracker</text>
-          <text x="374" y="386.4" class="t-muted" font-size="7.7" text-anchor="middle">Kalman + Hungarian</text>
-        <text x="374" y="399.2" class="t-backend" font-size="7" text-anchor="middle">NumPy, SciPy</text>
+          <text data-node-label="" x="390" y="371.9" class="t-primary" font-size="10.7" font-weight="600" text-anchor="middle">Floor tracker</text>
+          <text x="390" y="386.4" class="t-muted" font-size="7.7" text-anchor="middle">Kalman + Hungarian</text>
+        <text x="390" y="399.2" class="t-backend" font-size="7" text-anchor="middle">NumPy, SciPy</text>
         </g>
 
         <g id="node-ids" data-node-id="ids" data-node-label="Global ID" tabindex="0" role="button" aria-label="Focus Global ID, known people first, Combine the cameras" aria-pressed="false" data-node-kind="backend" data-node-sublabel="known people first" data-node-tag="NumPy" data-node-context="Combine the cameras">
           <title>Global ID · known people first · Combine the cameras · NumPy</title>
-          <rect x="452" y="338" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="452" y="338" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(458 344) scale(0.6875)">
+          <rect x="484" y="338" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="484" y="338" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(490 344) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="498" y="372.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Global ID</text>
-          <text x="498" y="386.8" class="t-muted" font-size="7.7" text-anchor="middle">known people first</text>
-        <text x="498" y="399.6" class="t-backend" font-size="7" text-anchor="middle">NumPy</text>
+          <text data-node-label="" x="530" y="372.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Global ID</text>
+          <text x="530" y="386.8" class="t-muted" font-size="7.7" text-anchor="middle">known people first</text>
+        <text x="530" y="399.6" class="t-backend" font-size="7" text-anchor="middle">NumPy</text>
         </g>
 
         <g id="node-labels" data-node-id="labels" data-node-label="Label check" tabindex="0" role="button" aria-label="Focus Label check, fixes wrong box labels, Combine the cameras" aria-pressed="false" data-node-kind="backend" data-node-sublabel="fixes wrong box labels" data-node-tag="SciPy" data-node-context="Combine the cameras">
           <title>Label check · fixes wrong box labels · Combine the cameras · SciPy</title>
-          <rect x="576" y="338" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="576" y="338" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-18;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(582 344) scale(0.6875)">
+          <rect x="608" y="338" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="608" y="338" width="92" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-18;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(614 344) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="622" y="372.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Label check</text>
-          <text x="622" y="385.1" class="t-muted" font-size="6.3" text-anchor="middle">fixes wrong box labels</text>
-        <text x="622" y="397.4" class="t-backend" font-size="7" text-anchor="middle">SciPy</text>
+          <text data-node-label="" x="654" y="372.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Label check</text>
+          <text x="654" y="385.1" class="t-muted" font-size="6.3" text-anchor="middle">fixes wrong box labels</text>
+        <text x="654" y="397.4" class="t-backend" font-size="7" text-anchor="middle">SciPy</text>
         </g>
 
         <g id="node-gt" data-node-id="gt" data-node-label="Ground truth" tabindex="0" role="button" aria-label="Focus Ground truth, 6p sequence only, Results and scores" aria-pressed="false" data-node-kind="external" data-node-sublabel="6p sequence only" data-node-tag="EPFL" data-node-context="Results and scores">
@@ -1515,56 +1515,56 @@ opened. The complete license is preserved in
 
         <g id="node-csv" data-node-id="csv" data-node-label="Tracks CSV" tabindex="0" role="button" aria-label="Focus Tracks CSV, ID + floor position, Results and scores" aria-pressed="false" data-node-kind="database" data-node-sublabel="ID + floor position" data-node-tag="CSV" data-node-context="Results and scores">
           <title>Tracks CSV · ID + floor position · Results and scores · CSV</title>
-          <rect x="328" y="464" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="328" y="464" width="92" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-17;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(334 470) scale(0.6875)">
+          <rect x="344" y="464" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="344" y="464" width="92" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-17;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(350 470) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="374" y="498.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Tracks CSV</text>
-          <text x="374" y="512.3" class="t-muted" font-size="7.3" text-anchor="middle">ID + floor position</text>
-        <text x="374" y="524.9" class="t-database" font-size="7" text-anchor="middle">CSV</text>
+          <text data-node-label="" x="390" y="498.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Tracks CSV</text>
+          <text x="390" y="512.3" class="t-muted" font-size="7.3" text-anchor="middle">ID + floor position</text>
+        <text x="390" y="524.9" class="t-database" font-size="7" text-anchor="middle">CSV</text>
         </g>
 
         <g id="node-video" data-node-id="video" data-node-label="Tracking video" tabindex="0" role="button" aria-label="Focus Tracking video, cameras + bird's-eye, Results and scores" aria-pressed="false" data-node-kind="database" data-node-sublabel="cameras + bird's-eye" data-node-tag="OpenCV, MP4" data-node-context="Results and scores">
           <title>Tracking video · cameras + bird's-eye · Results and scores · OpenCV, MP4</title>
-          <rect x="452" y="464" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="452" y="464" width="92" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-23;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(458 470) scale(0.6875)">
+          <rect x="484" y="464" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="484" y="464" width="92" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-23;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(490 470) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="498" y="497" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Tracking video</text>
-          <text x="498" y="510.4" class="t-muted" font-size="7" text-anchor="middle">cameras + bird's-eye</text>
-        <text x="498" y="522.9" class="t-database" font-size="7" text-anchor="middle">OpenCV, MP4</text>
+          <text data-node-label="" x="530" y="497" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Tracking video</text>
+          <text x="530" y="510.4" class="t-muted" font-size="7" text-anchor="middle">cameras + bird's-eye</text>
+        <text x="530" y="522.9" class="t-database" font-size="7" text-anchor="middle">OpenCV, MP4</text>
         </g>
 
         <g id="node-run" data-node-id="run" data-node-label="Run data" tabindex="0" role="button" aria-label="Focus Run data, boxes, IDs, positions, Results and scores" aria-pressed="false" data-node-kind="database" data-node-sublabel="boxes, IDs, positions" data-node-tag="session JSON" data-node-context="Results and scores">
           <title>Run data · boxes, IDs, positions · Results and scores · session JSON</title>
-          <rect x="576" y="464" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="576" y="464" width="92" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-22;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(582 470) scale(0.6875)">
+          <rect x="608" y="464" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="608" y="464" width="92" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-22;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(614 470) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="622" y="498.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Run data</text>
-          <text x="622" y="511.5" class="t-muted" font-size="6.6" text-anchor="middle">boxes, IDs, positions</text>
-        <text x="622" y="523.9" class="t-database" font-size="7" text-anchor="middle">session JSON</text>
+          <text data-node-label="" x="654" y="498.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Run data</text>
+          <text x="654" y="511.5" class="t-muted" font-size="6.6" text-anchor="middle">boxes, IDs, positions</text>
+        <text x="654" y="523.9" class="t-database" font-size="7" text-anchor="middle">session JSON</text>
         </g>
 
         <g id="node-gallery" data-node-id="gallery" data-node-label="Photo gallery" tabindex="0" role="button" aria-label="Focus Photo gallery, front, side, back, Results and scores" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="front, side, back" data-node-tag="YOLO11-pose" data-node-context="Results and scores">
           <title>Photo gallery · front, side, back · Results and scores · YOLO11-pose</title>
-          <rect x="714" y="464" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="714" y="464" width="92" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-21;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(720 470) scale(0.6875)">
+          <rect x="746" y="464" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="746" y="464" width="92" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-21;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(752 470) scale(0.6875)">
             <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>
             <circle cx="5" cy="4.5" r="1" class="sigil-fill"/>
             <circle cx="10.5" cy="8" r="1" class="sigil-fill"/>
             <circle cx="7" cy="11.5" r="1" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="760" y="497.9" class="t-primary" font-size="10.7" font-weight="600" text-anchor="middle">Photo gallery</text>
-          <text x="760" y="512.8" class="t-muted" font-size="8" text-anchor="middle">front, side, back</text>
-        <text x="760" y="525.6" class="t-messagebus" font-size="7" text-anchor="middle">YOLO11-pose</text>
+          <text data-node-label="" x="792" y="497.9" class="t-primary" font-size="10.7" font-weight="600" text-anchor="middle">Photo gallery</text>
+          <text x="792" y="512.8" class="t-muted" font-size="8" text-anchor="middle">front, side, back</text>
+        <text x="792" y="525.6" class="t-messagebus" font-size="7" text-anchor="middle">YOLO11-pose</text>
         </g>
 
         <g id="node-empty" data-node-id="empty" data-node-label="Empty-room frames" tabindex="0" role="button" aria-label="Focus Empty-room frames, from the videos, 3D digital twin (dashed steps: done once, offline)" aria-pressed="false" data-node-kind="external" data-node-sublabel="from the videos" data-node-tag="EPFL" data-node-context="3D digital twin (dashed steps: done once, offline)">
@@ -1580,8 +1580,8 @@ opened. The complete license is preserved in
         <text x="104" y="650.7" class="t-external" font-size="7" text-anchor="middle">EPFL</text>
         </g>
 
-        <g id="node-da3" data-node-id="da3" data-node-label="Depth Anything 3" tabindex="0" role="button" aria-label="Focus Depth Anything 3, measures room depth, 3D digital twin (dashed steps: done once, offline)" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="measures room depth" data-node-tag="DA3-BASE" data-node-context="3D digital twin (dashed steps: done once, offline)">
-          <title>Depth Anything 3 · measures room depth · 3D digital twin (dashed steps: done once, offline) · DA3-BASE</title>
+        <g id="node-da3" data-node-id="da3" data-node-label="Depth Anything 3" tabindex="0" role="button" aria-label="Focus Depth Anything 3, measures room depth, 3D digital twin (dashed steps: done once, offline)" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="measures room depth" data-node-tag="DA3-BASE, PyTorch" data-node-context="3D digital twin (dashed steps: done once, offline)">
+          <title>Depth Anything 3 · measures room depth · 3D digital twin (dashed steps: done once, offline) · DA3-BASE, PyTorch</title>
           <rect x="192" y="590" width="104" height="68" rx="8" class="c-mask"/>
           <rect x="192" y="590" width="104" height="68" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="messagebus" class="semantic-sigil s-messagebus" transform="translate(198 596) scale(0.6875)">
@@ -1592,90 +1592,90 @@ opened. The complete license is preserved in
           </g>
           <text data-node-label="" x="244" y="623" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Depth Anything 3</text>
           <text x="244" y="637.6" class="t-muted" font-size="8" text-anchor="middle">measures room depth</text>
-        <text x="244" y="650.4" class="t-messagebus" font-size="7" text-anchor="middle">DA3-BASE</text>
+        <text x="244" y="650.4" class="t-messagebus" font-size="7" text-anchor="middle">DA3-BASE, PyTorch</text>
         </g>
 
-        <g id="node-model" data-node-id="model" data-node-label="Room modeling" tabindex="0" role="button" aria-label="Focus Room modeling, furniture by hand, 3D digital twin (dashed steps: done once, offline)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="furniture by hand" data-node-tag="fit to calibration" data-node-context="3D digital twin (dashed steps: done once, offline)">
-          <title>Room modeling · furniture by hand · 3D digital twin (dashed steps: done once, offline) · fit to calibration</title>
-          <rect x="328" y="590" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="328" y="590" width="92" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
+        <g id="node-model" data-node-id="model" data-node-label="Room modeling" tabindex="0" role="button" aria-label="Focus Room modeling, fit + colors + furniture, 3D digital twin (dashed steps: done once, offline)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="fit + colors + furniture" data-node-tag="SciPy, OpenCV, NumPy" data-node-context="3D digital twin (dashed steps: done once, offline)">
+          <title>Room modeling · fit + colors + furniture · 3D digital twin (dashed steps: done once, offline) · SciPy, OpenCV, NumPy</title>
+          <rect x="328" y="590" width="124" height="68" rx="8" class="c-mask"/>
+          <rect x="328" y="590" width="124" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(334 596) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" x="374" y="623.9" class="t-primary" font-size="10.7" font-weight="600" text-anchor="middle">Room modeling</text>
-          <text x="374" y="638.8" class="t-muted" font-size="8" text-anchor="middle">furniture by hand</text>
-        <text x="374" y="651.6" class="t-cloud" font-size="7" text-anchor="middle">fit to calibration</text>
+          <text data-node-label="" x="390" y="624.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Room modeling</text>
+          <text x="390" y="639.1" class="t-muted" font-size="8" text-anchor="middle">fit + colors + furniture</text>
+        <text x="390" y="651.9" class="t-cloud" font-size="7" text-anchor="middle">SciPy, OpenCV, NumPy</text>
         </g>
 
         <g id="node-npz" data-node-id="npz" data-node-label="3D room file" tabindex="0" role="button" aria-label="Focus 3D room file, walls, floor, furniture, 3D digital twin (dashed steps: done once, offline)" aria-pressed="false" data-node-kind="database" data-node-sublabel="walls, floor, furniture" data-node-tag="NumPy NPZ" data-node-context="3D digital twin (dashed steps: done once, offline)">
           <title>3D room file · walls, floor, furniture · 3D digital twin (dashed steps: done once, offline) · NumPy NPZ</title>
-          <rect x="452" y="590" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="452" y="590" width="92" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(458 596) scale(0.6875)">
+          <rect x="484" y="590" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="484" y="590" width="92" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(490 596) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="498" y="624.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">3D room file</text>
-          <text x="498" y="636.7" class="t-muted" font-size="6" text-anchor="middle">walls, floor, furniture</text>
-        <text x="498" y="648.9" class="t-database" font-size="7" text-anchor="middle">NumPy NPZ</text>
+          <text data-node-label="" x="530" y="624.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">3D room file</text>
+          <text x="530" y="636.7" class="t-muted" font-size="6" text-anchor="middle">walls, floor, furniture</text>
+        <text x="530" y="648.9" class="t-database" font-size="7" text-anchor="middle">NumPy NPZ</text>
         </g>
 
-        <g id="node-render" data-node-id="render" data-node-label="3D renderer" tabindex="0" role="button" aria-label="Focus 3D renderer, room + walking figures, 3D digital twin (dashed steps: done once, offline)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="room + walking figures" data-node-tag="ModernGL, OpenGL" data-node-context="3D digital twin (dashed steps: done once, offline)">
-          <title>3D renderer · room + walking figures · 3D digital twin (dashed steps: done once, offline) · ModernGL, OpenGL</title>
-          <rect x="576" y="590" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="576" y="590" width="92" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-15;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(582 596) scale(0.6875)">
+        <g id="node-render" data-node-id="render" data-node-label="3D renderer" tabindex="0" role="button" aria-label="Focus 3D renderer, room + walking figures, 3D digital twin (dashed steps: done once, offline)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="room + walking figures" data-node-tag="ModernGL, NumPy" data-node-context="3D digital twin (dashed steps: done once, offline)">
+          <title>3D renderer · room + walking figures · 3D digital twin (dashed steps: done once, offline) · ModernGL, NumPy</title>
+          <rect x="608" y="590" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="608" y="590" width="92" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-15;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(614 596) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" x="622" y="624.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">3D renderer</text>
-          <text x="622" y="637.1" class="t-muted" font-size="6.3" text-anchor="middle">room + walking figures</text>
-        <text x="622" y="649.4" class="t-cloud" font-size="7" text-anchor="middle">ModernGL, OpenGL</text>
+          <text data-node-label="" x="654" y="624.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">3D renderer</text>
+          <text x="654" y="637.1" class="t-muted" font-size="6.3" text-anchor="middle">room + walking figures</text>
+        <text x="654" y="649.4" class="t-cloud" font-size="7" text-anchor="middle">ModernGL, NumPy</text>
         </g>
 
         <g id="node-twinvid" data-node-id="twinvid" data-node-label="Digital twin video" tabindex="0" role="button" aria-label="Focus Digital twin video, cameras + 3D room, What you see" aria-pressed="false" data-node-kind="database" data-node-sublabel="cameras + 3D room" data-node-tag="OpenCV, MP4" data-node-context="What you see">
           <title>Digital twin video · cameras + 3D room · What you see · OpenCV, MP4</title>
-          <rect x="562" y="716" width="120" height="68" rx="8" class="c-mask"/>
-          <rect x="562" y="716" width="120" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-20;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(568 722) scale(0.6875)">
+          <rect x="594" y="716" width="120" height="68" rx="8" class="c-mask"/>
+          <rect x="594" y="716" width="120" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-20;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(600 722) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="622" y="749.4" class="t-primary" font-size="10.3" font-weight="600" text-anchor="middle">Digital twin video</text>
-          <text x="622" y="764.1" class="t-muted" font-size="8" text-anchor="middle">cameras + 3D room</text>
-        <text x="622" y="776.9" class="t-database" font-size="7" text-anchor="middle">OpenCV, MP4</text>
+          <text data-node-label="" x="654" y="749.4" class="t-primary" font-size="10.3" font-weight="600" text-anchor="middle">Digital twin video</text>
+          <text x="654" y="764.1" class="t-muted" font-size="8" text-anchor="middle">cameras + 3D room</text>
+        <text x="654" y="776.9" class="t-database" font-size="7" text-anchor="middle">OpenCV, MP4</text>
         </g>
 
         <g id="node-app" data-node-id="app" data-node-label="Desktop app" tabindex="0" role="button" aria-label="Focus Desktop app, cameras, 3D, photos, What you see" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="cameras, 3D, photos" data-node-tag="PySide6 (Qt)" data-node-context="What you see">
           <title>Desktop app · cameras, 3D, photos · What you see · PySide6 (Qt)</title>
-          <rect x="714" y="716" width="92" height="68" rx="8" class="c-mask"/>
-          <rect x="714" y="716" width="92" height="68" rx="8" class="c-frontend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-19;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(720 722) scale(0.6875)">
+          <rect x="746" y="716" width="92" height="68" rx="8" class="c-mask"/>
+          <rect x="746" y="716" width="92" height="68" rx="8" class="c-frontend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-19;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(752 722) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="760" y="750.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Desktop app</text>
-          <text x="760" y="764.3" class="t-muted" font-size="7.3" text-anchor="middle">cameras, 3D, photos</text>
-        <text x="760" y="776.9" class="t-frontend" font-size="7" text-anchor="middle">PySide6 (Qt)</text>
+          <text data-node-label="" x="792" y="750.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Desktop app</text>
+          <text x="792" y="764.3" class="t-muted" font-size="7.3" text-anchor="middle">cameras, 3D, photos</text>
+        <text x="792" y="776.9" class="t-frontend" font-size="7" text-anchor="middle">PySide6 (Qt)</text>
         </g>
 
         <!-- Edge labels -->
         <g data-edge-from="botsort" data-edge-to="homography" data-edge-label="feet" data-edge-key="0" data-edge-id="botsort-homography">
-          <rect x="356" y="160" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="371" y="170" class="t-edge-emphasis" font-size="8" text-anchor="middle">feet</text>
+          <rect x="372" y="160" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="387" y="170" class="t-edge-emphasis" font-size="8" text-anchor="middle">feet</text>
         </g>
         <g data-edge-from="botsort" data-edge-to="osnet" data-edge-label="crops" data-edge-key="1" data-edge-id="botsort-osnet">
-          <rect x="481" y="173" width="34" height="14" rx="3" class="c-mask"/>
-          <text x="498" y="183" class="t-edge-emphasis" font-size="8" text-anchor="middle">crops</text>
+          <rect x="513" y="173" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="530" y="183" class="t-edge-emphasis" font-size="8" text-anchor="middle">crops</text>
         </g>
 
 
 
 
         <g data-edge-from="gallery" data-edge-to="app" data-edge-label="photos" data-edge-key="6" data-edge-id="gallery-app">
-          <rect x="740.6" y="614" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="760" y="624" class="t-muted" font-size="8" text-anchor="middle">photos</text>
+          <rect x="772.6" y="614" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="792" y="624" class="t-muted" font-size="8" text-anchor="middle">photos</text>
         </g>
 
 
@@ -1691,8 +1691,8 @@ opened. The complete license is preserved in
 
 
         <g data-edge-from="osnet" data-edge-to="tracker" data-edge-label="features" data-edge-key="17" data-edge-id="osnet-tracker">
-          <rect x="388.8" y="226" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="413" y="236" class="t-edge-emphasis" font-size="8" text-anchor="middle">features</text>
+          <rect x="412.8" y="226" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="437" y="236" class="t-edge-emphasis" font-size="8" text-anchor="middle">features</text>
         </g>
 
 

@@ -47,8 +47,10 @@ Pro. After that, the app opens the saved result right away.
 - **Keyboard**: Space plays or pauses, and the left and right arrows move one second.
 
 **Digital twin.** The room was measured once from empty video frames with
-[Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3) and aligned
-to EPFL's calibration. The furniture was then modeled by hand. The figures show each
+[Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3), which runs on
+PyTorch. SciPy and NumPy aligned it to EPFL's calibration, and OpenCV, SciPy and NumPy
+colored it from the four cameras. The furniture was then modeled by hand. ModernGL
+(OpenGL) draws the room and the figures. The figures show each
 person's tracked position and direction; their walk is an animation, not a measured
 body pose.
 
@@ -80,7 +82,7 @@ Pro. See [Evaluation](#evaluation) and [BENCHMARK.md](BENCHMARK.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/system-dark.svg">
-  <img alt="Full system in six parts. In each camera: videos are read in step, YOLO11s finds people and BoT-SORT tracks them. Where and who: a homography gives floor positions and OSNet gives appearance features. Combine the cameras: grouping, floor tracker, global ID and label check. Results: tracks CSV, evaluation, tracking video, run data and photo gallery. 3D digital twin: Depth Anything 3 measured the empty room once, the room was modeled, and ModernGL draws it. The results are shown in the digital twin video and the desktop app." src="docs/system-light.svg">
+  <img alt="Full system in six parts. In each camera: videos are read in step, YOLO11s finds people and BoT-SORT tracks them. Where and who: a homography gives floor positions and OSNet gives appearance features. Combine the cameras: grouping, floor tracker, global ID and label check. Results: tracks CSV, evaluation, tracking video, run data and photo gallery. 3D digital twin: Depth Anything 3 on PyTorch measured the empty room once, the room was modeled with SciPy, OpenCV and NumPy, and ModernGL draws it. The results are shown in the digital twin video and the desktop app." src="docs/system-light.svg">
 </picture>
 
 For an interactive version with links to the code, download
