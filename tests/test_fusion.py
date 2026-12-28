@@ -133,7 +133,7 @@ def test_label_check_does_not_change_the_tracks(monkeypatch):
     for check in (True, False):
         fusion = make_fusion(monkeypatch)
         if not check:
-            monkeypatch.setattr(fusion, "_check_labels", lambda labels, _: labels)
+            monkeypatch.setattr(fusion, "_check_labels", lambda labels, *_: labels)
         right = walk(fusion, 100, edit=third_camera)[-1]
         last = walk(fusion, 5, start=100, edit=near_the_other)[-1]
         mistakes.append(last[1, 1] != right[1, 1])
@@ -181,3 +181,39 @@ def test_very_small_people_are_not_an_osnet_failure(fusion):
     def tiny(dets):
         return [{**d, "crop": d["crop"][:20, :10]} for d in dets]
     walk(fusion, 3, edit=tiny)
+
+
+def test_known_after_the_same_time_at_any_frame_rate(monkeypatch):
+    times = []
+    for frames_per_step in (1, 5):
+        fusion = make_fusion(monkeypatch)
+        for i in range(60 * frames_per_step):
+            now = i * DT / frames_per_step
+            fusion.process_frame([seen(c, 0, (60 + 10 * now, 60), RED) for c in (0, 1)], now)
+            if fusion.confirmed_tracks:
+                times.append(now)
+                break
+    assert times[1] == pytest.approx(times[0], abs=DT)
+
+
+def test_cluster_radius_does_not_depend_on_the_frame_rate(monkeypatch):
+    """Boxes shake a little in every frame; that is not fast walking."""
+    radius = []
+    for frames_per_step in (1, 5):
+        fusion = make_fusion(monkeypatch)
+        shake = np.random.default_rng(0)
+        for i in range(60 * frames_per_step):
+            now = i * DT / frames_per_step
+            spot = np.array([60 + 10 * now, 60]) + shake.normal(0, 2, 2)
+            fusion.process_frame([seen(0, 0, tuple(spot), RED)], now)
+        radius.append(fusion._cluster_radius)
+    assert radius[1] == pytest.approx(radius[0], rel=0.6)
+
+
+def test_cluster_radius_stays_small_in_a_crowd(monkeypatch):
+    fusion = make_fusion(monkeypatch, floor_area=(400, 300))
+    spots = np.random.default_rng(0)
+    for i in range(60):                    # boxes jump all over the room
+        fusion.process_frame([seen(c, 0, tuple(spots.uniform(0, 300, 2)), RED)
+                              for c in (0, 1)], i * DT)
+        assert (fusion._cluster_radius or fusion._max_cluster_radius) <= 60

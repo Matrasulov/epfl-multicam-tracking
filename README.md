@@ -91,7 +91,8 @@ python benchmark.py                                        # compare all setups
 
 Each run writes `outputs/<sequence>_output.mp4` and
 `outputs/<sequence>_tracks.csv`. By default every 5th frame is processed;
-`--stride 1` uses every frame. Cameras are read in lockstep and the tracker uses
+`--stride 1` uses every frame, but it is over four times slower and less accurate
+here (90.4% IDF1 instead of 96.8%), so the default is recommended. Cameras are read in lockstep and the tracker uses
 video time, so results do not depend on processing speed. CUDA, Apple MPS or CPU
 is selected automatically.
 
@@ -151,9 +152,17 @@ scored. The scores measure floor positions, not the labels on the camera boxes. 
 people overlap in a view, a box can briefly get the wrong ID. Each label is therefore
 checked against the person's usual appearance, which lowered wrong labels on this
 sequence from about 2.8% to 0.2% of boxes. This is an estimate from the same
-appearance features, supported by a check by eye, because EPFL does not label boxes. This is one short sequence in one room. The default also gives 4 IDs for 4
-people on the 4-person sequence, which has no ground truth. The rules against extra
-IDs were developed on these two sequences, so test them on your own footage.
+appearance features, supported by a check by eye, because EPFL does not label boxes. This is one short sequence in one room.
+
+The sequence starts with one person, which makes it easier. Starting at five later
+points, with several people already in the room, gives 93% IDF1 on average (91% to
+94%); these five runs used saved detections. Boxes from different cameras are grouped
+only within a fifth of the room's shorter side. That limit was chosen on this room, so
+check it on yours.
+
+The default also gives 4 IDs for 4 people on the 4-person sequence, which has no
+ground truth. The rules against extra IDs were developed on these two sequences, so
+test them on your own footage.
 
 ## Tests and CI
 

@@ -27,7 +27,9 @@ from typing import Optional
 import numpy as np
 
 
-# Lifecycle thresholds (frames at 25 fps)
+# Lifecycle thresholds, in steps of REFERENCE_STEP_SEC of video time. A shorter time
+# between frames counts as part of a step, so they do not depend on the frame rate.
+REFERENCE_STEP_SEC     = 0.2
 N_HITS_TO_PROBATIONARY = 3
 N_HITS_TO_CONFIRM      = 8
 MAX_TENTATIVE_AGE      = 12
@@ -95,6 +97,11 @@ class FeatureBank:
         return m / n if n > 0 else m
 
 
+def reference_steps(dt: float) -> float:
+    """How many reference steps `dt` seconds are."""
+    return round(dt / REFERENCE_STEP_SEC, 6)
+
+
 class FloorTrack:
     TENTATIVE     = "tentative"
     PROBATIONARY  = "probationary"
@@ -123,6 +130,7 @@ class FloorTrack:
         self._q_vel = process_noise_vel
         self._r = measurement_noise
 
+        self._step = 1.0                  # length of the current step
         self.age = 1
         self.hits = 1
         self.new_person_hits = 0          # hits that support giving a NEW public ID
@@ -169,14 +177,15 @@ class FloorTrack:
         return np.eye(2, dtype=np.float64) * (self._r ** 2)
 
     def predict(self, dt: float):
+        self._step = reference_steps(dt)
         if self.state in (self.GHOST, self.DORMANT):
             return
         F = self._F(dt)
         Q = self._Q(dt)
         self.x = F @ self.x
         self.P = F @ self.P @ F.T + Q
-        self.age += 1
-        self.time_since_update += 1
+        self.age += self._step
+        self.time_since_update += self._step
 
     def update(self, measurement_floor: tuple, now: float,
                feature: Optional[np.ndarray] = None,
@@ -202,7 +211,7 @@ class FloorTrack:
             self.x = self.x + K @ y
             self.P = (np.eye(4) - K @ self.H) @ self.P
 
-        self.hits += 1
+        self.hits += self._step
         self.time_since_update = 0
         self.last_seen = now
         if cam_id is not None:

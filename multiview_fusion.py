@@ -26,12 +26,13 @@ from scipy.spatial.distance import cosine
 from scipy.optimize import linear_sum_assignment
 
 from osnet import osnet_x1_0
-from floor_tracker import FloorTrack
+from floor_tracker import REFERENCE_STEP_SEC, FloorTrack, reference_steps
 from calibration import floor_distance
 
 
 # ── PARAMETERS ───────────────────────────────────────────────────────────────
 CLUSTER_RADIUS_RATIO        = 0.20
+MAX_CLUSTER_RADIUS          = 0.20   # of the shorter side of the floor area
 GATE_MAHA_DIST              = 9.0
 APPEARANCE_WEIGHT           = 30.0
 
@@ -47,7 +48,7 @@ ACTIVE_MERGE_MIN_TIME_DIFF_SEC       = 0.5
 
 # A hit supports a NEW public ID only if it lies on the floor area and at least
 # one of its per-camera tracks did not belong to a known person within this time.
-NEW_PERSON_MIN_HITS                  = 8
+NEW_PERSON_MIN_HITS                  = 8       # reference steps of 0.2 s
 KNOWN_PERSON_MEMORY_SEC              = 10.0
 
 # Dormant matching (appearance only — position is stale)
@@ -207,10 +208,15 @@ class MultiviewFusion:
 
         self._velocity_limit: Optional[float] = None
         self._cluster_radius: Optional[float] = None
+        # Box jumps in a crowd look like fast movement. Without this limit, the
+        # radius could grow until different people are grouped together.
+        self._max_cluster_radius = (MAX_CLUSTER_RADIUS * min(floor_area)
+                                    if floor_area is not None else float("inf"))
         self._observed_velocities = []
         self._frames_observed = 0
-        self._calibration_frames = 50
+        self._calibration_frames = 50     # reference steps of 0.2 s
         self._prev_clusters = []
+        self._prev_clusters_time: Optional[float] = None
 
         self.last_dt = 1.0 / 25.0
         self.last_update_time: Optional[float] = None
@@ -251,7 +257,8 @@ class MultiviewFusion:
             return
         v95 = float(np.percentile(self._observed_velocities, 95))
         v_max = float(np.max(self._observed_velocities))
-        self._velocity_limit = max(v95 * 4.0, v_max * 2.0)
+        self._velocity_limit = min(max(v95 * 4.0, v_max * 2.0),
+                                   self._max_cluster_radius / CLUSTER_RADIUS_RATIO)
         self._cluster_radius = self._velocity_limit * CLUSTER_RADIUS_RATIO
         print("\n[Fusion] Calibration complete:")
         print(f"  velocity_limit:  {self._velocity_limit:.1f} units/sec")
@@ -294,7 +301,7 @@ class MultiviewFusion:
     # ── Clustering ────────────────────────────────────────────────────────
     def _cluster_detections(self, all_detections):
         radius = (self._cluster_radius if self._cluster_radius is not None
-                  else float("inf"))
+                  else self._max_cluster_radius)
         clusters = []
         for det in all_detections:
             floor = det.get("floor")
@@ -558,8 +565,10 @@ class MultiviewFusion:
         """Process one time step. `now` is the VIDEO timestamp in seconds."""
         if self.last_update_time is None:
             dt = self.last_dt
+            steps = 1.0
         else:
             dt = max(0.001, min(0.5, now - self.last_update_time))
+            steps = reference_steps(dt)
         self.last_update_time = now
         self._last_known = {box: t for box, t in self._last_known.items()
                             if now - t <= KNOWN_PERSON_MEMORY_SEC}
@@ -591,8 +600,15 @@ class MultiviewFusion:
         clusters = self._cluster_detections(all_detections)
 
         # Calibration
-        self._record_velocities(self._prev_clusters, clusters, dt)
-        self._frames_observed += 1
+        # Movement is measured over a fixed time: over a shorter one, small jumps of
+        # a box look like very fast movement, and the cluster radius gets too large.
+        since = (REFERENCE_STEP_SEC if self._prev_clusters_time is None
+                 else now - self._prev_clusters_time)
+        if since > REFERENCE_STEP_SEC - 1e-6:
+            self._record_velocities(self._prev_clusters, clusters, since)
+            self._prev_clusters = clusters
+            self._prev_clusters_time = now
+        self._frames_observed += steps
         self._maybe_finalize_calibration()
 
         # Stage A: clusters -> active tracks
@@ -619,7 +635,7 @@ class MultiviewFusion:
                 feature_score=cluster.best_quality_score if cluster.has_good_crop else 0.0,
                 cam_id=cam_id,
             )
-            track_obj.new_person_hits += self._supports_new_person(cluster, now)
+            track_obj.new_person_hits += steps * self._supports_new_person(cluster, now)
 
         # Update revived ghosts
         for ci, ghost in cluster_to_revived_ghost.items():
@@ -735,11 +751,10 @@ class MultiviewFusion:
                     result[(det["cam_id"], det["track_id"])] = gid
 
         self._last_known.update((box, now) for box, gid in result.items() if gid > 0)
-        self._prev_clusters = clusters
         self.last_dt = dt
-        return self._check_labels(result, by_cam)
+        return self._check_labels(result, by_cam, steps)
 
-    def _check_labels(self, labels, by_cam):
+    def _check_labels(self, labels, by_cam, steps=1.0):
         """
         Correct boxes that clearly look like someone else, or hide their ID (-1).
         This only changes the returned labels, never the tracks.
@@ -777,8 +792,8 @@ class MultiviewFusion:
                 if gid > 0 and gid == labels[box] and d["crop_is_good"] \
                         and d.get("feature") is not None:
                     look, n = self._looks.get(gid, (0.0, 0))
-                    n = min(n + 1, LABEL_LOOK_MEMORY)
-                    self._looks[gid] = (look + (d["feature"] - look) / n, n)
+                    n = min(n + steps, LABEL_LOOK_MEMORY)
+                    self._looks[gid] = (look + (d["feature"] - look) * steps / n, n)
         return checked
 
     @property
