@@ -1,7 +1,8 @@
 # Multi-Camera Person Tracking on the EPFL Laboratory Sequences
 
 Tracks people across four overlapping cameras and gives each person one global
-ID. YOLO11s detects people, BoT-SORT tracks them within each camera, and
+ID. On the 6-person sequence it reaches **96.8% IDF1, 0 ID switches, 6 IDs for 6
+people** ([details and limits](#evaluation)). YOLO11s detects people, BoT-SORT tracks them within each camera, and
 ground-plane homographies plus OSNet appearance features link them across
 cameras. The output video shows the four views next to a bird's-eye floor map or a 3D digital
 twin of the room. A [desktop app](#desktop-app) plays the result with the digital twin and
@@ -218,7 +219,19 @@ The tests use made-up data, so they need no videos or weights. The exception is
   CVLab - EPFL and available for research purposes. If you publish results, cite:
   F. Fleuret, J. Berclaz, R. Lengagne, P. Fua, "Multi-Camera People Tracking with
   a Probabilistic Occupancy Map", IEEE TPAMI 30(2), 267-282, 2008.
-- OSNet: [deep-person-reid](https://github.com/KaiyangZhou/deep-person-reid)
+- OSNet: [deep-person-reid](https://github.com/KaiyangZhou/deep-person-reid) (MIT)
 - YOLO: [Ultralytics](https://github.com/ultralytics/ultralytics) (AGPL-3.0)
 - Room measurement: [Depth Anything 3](https://github.com/ByteDance-Seed/Depth-Anything-3),
   DA3-BASE model (Apache-2.0)
+
+## License
+
+Copyright (C) 2026 Akbarjon Matrasulov
+
+The code is licensed under the [GNU Affero General Public License v3.0](LICENSE)
+(AGPL-3.0), the same license as Ultralytics YOLO, which it uses. The OSNet code in
+`osnet.py` is based on deep-person-reid; its MIT notice is in that file.
+
+The license does not cover EPFL's material: the videos, calibration and ground truth,
+and the footage shown in `docs/app.gif`, `docs/app.jpg`, the demo video and the room
+textures in `assets/room_6p.npz`. These remain under EPFL's terms (see above).

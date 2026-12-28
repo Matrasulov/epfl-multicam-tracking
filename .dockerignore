@@ -1,5 +1,6 @@
 *
 !*.py
+!LICENSE
 !requirements.txt
 !constraints.txt
 !botsort.yaml
