@@ -19,6 +19,8 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
+import gallery
+import session
 from calibration import FLOOR_AREA, load_calibration, project_foot, project_point
 from multiview_fusion import MultiviewFusion
 
@@ -271,15 +273,29 @@ def parse_args():
     ap.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     ap.add_argument("--no-display", action="store_true",
                     help="run without opening a preview window")
+    ap.add_argument("--digital-twin", action="store_true",
+                    help="also draw the people in a 3-D model of the room (6p only)")
+    ap.add_argument("--gallery", action="store_true",
+                    help="save front, side and back photos of every global ID")
+    ap.add_argument("--session", action="store_true",
+                    help="save everything app.py needs, including the gallery")
     args = ap.parse_args()
+    args.gallery |= args.session
+    if args.digital_twin and args.sequence != "6p":
+        ap.error("--digital-twin needs --sequence 6p; the 4p room has no 3-D model")
     return args
 
 
-def read_step(states, stride):
-    """Advance every camera by `stride` frames; None once any video ends."""
+def read_step(states, stride, skipped=None):
+    """
+    Advance every camera by `stride` frames; None once any video ends.
+    The frames passed over are added to the list `skipped`, if given.
+    """
     for _ in range(stride - 1):
         if not all([s.cap.grab() for s in states]):
             return None
+        if skipped is not None:
+            skipped.append([s.cap.retrieve()[1] for s in states])
     grabbed = [s.cap.read() for s in states]
     return [f for _, f in grabbed] if all(ok for ok, _ in grabbed) else None
 
@@ -311,6 +327,44 @@ def compose(states, bev, fusion, gids):
     return np.hstack([left, bev.render(fusion, gids)])
 
 
+class TwinOutput:
+    """Writes the digital twin video and shows it while tracking runs."""
+    TITLE = "Digital twin"
+
+    def __init__(self, path, fps, stride, sequence, show):
+        try:
+            from digital_twin import HEIGHT, WIDTH, DigitalTwin
+        except ImportError as e:
+            raise SystemExit(f"Cannot load the digital twin: {e}") from e
+        self.path, self.show, self.stopped = path, show, False
+        self.twin = DigitalTwin(sequence, FLOOR_AREA, fps, stride, color_for)
+        # H.264 gives much smaller files, but not every OpenCV build can write it.
+        for codec in ("avc1", OUTPUT_FOURCC):
+            self.writer = cv2.VideoWriter(
+                str(path), cv2.VideoWriter_fourcc(*codec), fps, (WIDTH, HEIGHT))
+            if self.writer.isOpened():
+                break
+        else:
+            raise SystemExit(f"Cannot write video: {path}")
+        if show:
+            cv2.namedWindow(self.TITLE, cv2.WINDOW_NORMAL)
+            cv2.resizeWindow(self.TITLE, WIDTH * 3 // 4, HEIGHT * 3 // 4)
+
+    def _output(self, screens):
+        for screen in screens:
+            self.writer.write(screen)
+            if self.show and not self.stopped:
+                cv2.imshow(self.TITLE, screen)
+                self.stopped = cv2.waitKey(1) & 0xFF in (ord("q"), ord("Q"), 27)
+
+    def add(self, *step):
+        self._output(self.twin.add(*step))
+
+    def close(self):
+        self._output(self.twin.finish())
+        self.writer.release()
+
+
 def main():
     args = parse_args()
     seq = args.sequence
@@ -337,6 +391,14 @@ def main():
     fusion = MultiviewFusion(DEVICE, args.reid, FLOOR_AREA)
     bev = BirdsEyeView(BEV_W, BEV_H, FLOOR_AREA, cal)
 
+    twin = None
+    if args.digital_twin:
+        twin = TwinOutput(args.output_dir / f"{seq}_digital_twin.mp4", fps,
+                          args.stride, seq, not args.no_display)
+
+    photos = gallery.GalleryBuilder(cal, args.stride / fps) if args.gallery else None
+    record = session.Recorder(seq, fps, args.stride) if args.session else None
+
     writer = None
     steps = 0
     started = time.perf_counter()
@@ -346,6 +408,7 @@ def main():
             tracks_csv.writerow(["frame", "id", "x", "y"])
             frames = read_step(states, 1)
             frame_idx = 0
+            skipped = []
             while frames is not None:
                 if args.max_frames is not None and frame_idx >= args.max_frames:
                     break
@@ -359,6 +422,11 @@ def main():
                     x, y = t.position
                     tracks_csv.writerow([frame_idx, t.public_global_id,
                                          f"{x:.3f}", f"{y:.3f}"])
+
+                if record is not None:
+                    record.add(dets, gids, fusion.confirmed_tracks, fusion.public_id_count)
+                if photos is not None:
+                    photos.add(frames, dets, gids, fusion.confirmed_tracks, frame_idx)
 
                 for state, frame, b in zip(states, frames, boxes):
                     state.display_frame = annotate_camera(
@@ -377,20 +445,41 @@ def main():
                     print(f"[Progress] frame {frame_idx} of {n_frames}, "
                           f"{time.perf_counter() - started:.0f}s", flush=True)
 
-                if not args.no_display:
+                if twin is not None:
+                    twin.add(skipped, frames, dets, gids, fusion.confirmed_tracks,
+                             fusion.public_id_count)
+                    if twin.stopped:
+                        break
+                elif not args.no_display:
                     cv2.imshow("Multi-camera tracking", composite)
                     if cv2.waitKey(1) & 0xFF in (ord("q"), ord("Q"), 27):
                         break
-                frames = read_step(states, args.stride)
+                skipped = []
+                frames = read_step(states, args.stride,
+                                   skipped if twin is not None else None)
                 frame_idx += args.stride
     finally:
         for s in states:
             s.cap.release()
         if writer is not None:
             writer.release()
+        if twin is not None:
+            twin.close()
         if not args.no_display:
             cv2.destroyAllWindows()
 
+    if record is not None:
+        record.save(args.output_dir / f"{seq}_session.json")
+    if photos is not None:
+        print("[Gallery] choosing photos", flush=True)
+        folder = args.output_dir / f"{seq}_gallery"
+        people = photos.result(
+            gallery.PoseReader(WEIGHTS_DIR / "yolo11s-pose.pt", DEVICE))
+        gallery.save(people, folder, fps)
+        if people:
+            cv2.imwrite(str(folder / "all_people.png"),
+                        gallery.sheet(people, color_for, fps))
+        print(f"\nGallery                  : {folder}")
     print(f"\nPublic IDs (visible)     : {fusion.public_id_count}")
     print(f"Duplicates merged        : {fusion.stats_premerge_to_active}")
     print(f"Ghost / dormant revivals : {fusion.stats_ghosts_revived} / "
@@ -398,6 +487,8 @@ def main():
     print(f"Processed                : {steps} steps in "
           f"{time.perf_counter() - started:.0f}s")
     print(f"Video                    : {video_path}")
+    if twin is not None:
+        print(f"Digital twin             : {twin.path}")
     print(f"Tracks                   : {csv_path}")
 
 
