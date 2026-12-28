@@ -178,6 +178,10 @@ class FloorCluster:
         return (float(np.mean(xs)), float(np.mean(ys)))
 
 
+class AppearanceError(RuntimeError):
+    """OSNet failed, so people could no longer be told apart by their looks."""
+
+
 # ── Fusion ───────────────────────────────────────────────────────────────────
 class MultiviewFusion:
     def __init__(self, device: str, reid_weights: str = "msmt17",
@@ -281,8 +285,11 @@ class MultiviewFusion:
                 result[i] = arr[j]
             return result
         except Exception as e:
-            print(f"[Fusion] Feature extraction failed: {e}")
-            return [None] * len(crops)
+            # Going on without looks would give wrong IDs that seem fine.
+            reason = f"OSNet failed: {e}"
+            if "out of memory" in str(e).lower():
+                reason += "\nClose other programs that use the GPU, then run again."
+            raise AppearanceError(reason) from e
 
     # ── Clustering ────────────────────────────────────────────────────────
     def _cluster_detections(self, all_detections):
@@ -753,7 +760,13 @@ class MultiviewFusion:
                 (best - LABEL_HIDE_MARGIN)[:, None], len(dets), axis=1)])
             for i, d in enumerate(dets):
                 score[i, known.index(labels[cam, d["track_id"]])] += LABEL_MARGIN
-            # One person appears once per camera, so all boxes are decided together.
+            # One person appears once per camera: an ID on a box that could not be
+            # checked is taken, and all other boxes are decided together.
+            compared = {labels[cam, d["track_id"]] for d in dets}
+            for d in by_cam[cam]:
+                gid = labels.get((cam, d["track_id"]), -1)
+                if gid in known and gid not in compared:
+                    score[:, known.index(gid)] = -10.0
             for i, j in zip(*linear_sum_assignment(-score)):
                 checked[cam, dets[i]["track_id"]] = known[j] if j < len(known) else -1
 

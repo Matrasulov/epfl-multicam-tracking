@@ -22,7 +22,7 @@ from ultralytics import YOLO
 import gallery
 import session
 from calibration import FLOOR_AREA, load_calibration, project_foot, project_point
-from multiview_fusion import MultiviewFusion
+from multiview_fusion import AppearanceError, MultiviewFusion
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -417,7 +417,12 @@ def main():
                     b, d = detect(state, frame, cal)
                     boxes.append(b)
                     dets.extend(d)
-                gids = fusion.process_frame(dets, now=frame_idx / fps)
+                try:
+                    gids = fusion.process_frame(dets, now=frame_idx / fps)
+                except AppearanceError as e:
+                    minutes, seconds = divmod(int(frame_idx / fps), 60)
+                    raise SystemExit(f"\nStopped at {minutes}:{seconds:02d} in the video. "
+                                     f"{e}\nThe saved results are incomplete.") from e
                 for t in fusion.confirmed_tracks:
                     x, y = t.position
                     tracks_csv.writerow([frame_idx, t.public_global_id,

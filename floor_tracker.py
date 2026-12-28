@@ -34,7 +34,7 @@ MAX_TENTATIVE_AGE      = 12
 MAX_TIME_SINCE_UPDATE  = 20
 
 # State lifetimes
-GHOST_TTL_SEC   = 10.0    # ghost lives for 15s with usable position
+GHOST_TTL_SEC   = 10.0    # ghost lives for 10s with usable position
 DORMANT_TTL_SEC = 180.0   # dormant lives for 3 minutes purely by appearance
 
 

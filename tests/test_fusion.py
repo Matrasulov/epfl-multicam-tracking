@@ -151,3 +151,33 @@ def test_one_camera_never_shows_an_id_twice(fusion):
         for cam in (0, 1):
             shown = [g for (c, _), g in labels.items() if c == cam and g > 0]
             assert len(shown) == len(set(shown))
+
+
+def test_id_of_an_unchecked_box_is_not_given_to_another(fusion):
+    looks = np.eye(3)
+    fusion._looks = {1: (looks[0], 50), 2: (looks[1], 50)}
+    boxes = [{"track_id": 1, "feature": looks[1], "crop_is_good": True},      # looks like 2
+             {"track_id": 2, "feature": None, "crop_is_good": False}]         # too small
+    labels = {(0, 1): 1, (0, 2): 2}
+    assert fusion._check_labels(labels, {0: boxes}) == {(0, 1): -1, (0, 2): 2}
+    boxes[1].update(feature=looks[0], crop_is_good=True)
+    assert fusion._check_labels(labels, {0: boxes}) == {(0, 1): 2, (0, 2): 1}
+
+
+@pytest.mark.parametrize("problem, advice", [("MPS backend out of memory", True),
+                                             ("wrong input shape", False)])
+def test_osnet_failure_stops_the_run(fusion, monkeypatch, problem, advice):
+    walk(fusion, 3)
+
+    def fail(_):
+        raise RuntimeError(problem)
+    monkeypatch.setattr(fusion, "osnet", fail)
+    with pytest.raises(mf.AppearanceError, match=problem) as error:
+        walk(fusion, 1, start=3)
+    assert ("Close other programs" in str(error.value)) == advice
+
+
+def test_very_small_people_are_not_an_osnet_failure(fusion):
+    def tiny(dets):
+        return [{**d, "crop": d["crop"][:20, :10]} for d in dets]
+    walk(fusion, 3, edit=tiny)
