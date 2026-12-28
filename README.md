@@ -3,18 +3,20 @@
 Tracks people across four overlapping cameras and gives each person one global
 ID. YOLO11s detects people, BoT-SORT tracks them within each camera, and
 ground-plane homographies plus OSNet appearance features link them across
-cameras. The output video shows the four views and a bird's-eye floor map. A
-[desktop app](#desktop-app) plays the result next to a 3D digital twin of the room
-and shows front, side and back photos of each person.
+cameras. The output video shows the four views next to a bird's-eye floor map or a 3D digital
+twin of the room. A [desktop app](#desktop-app) plays the result with the digital twin and
+shows front, side and back photos of each person.
 
 ## Demo
 
-[**Watch the inference video**](https://drive.google.com/file/d/1JoLSObDU8e5QkC2CP_D9LYEd35Mj2Ezi/view)
-(1:58, 6-person sequence, default settings)
+[**Watch the inference video**](https://drive.google.com/file/d/1swR3XEpadgsydTmrvOHF5av9ChpiHu_G/view)
+(1:58, 6-person sequence, default settings with `--digital-twin`)
 
-It shows the full run: 6 people, 6 global IDs. On the bird's-eye map, an outlined
-circle means the position is estimated because no camera has detected the person
-for a moment. C0 to C3 show the side each camera looks from. Original footage (c) CVLab - EPFL.
+It shows the full run: 6 people, 6 global IDs. The four camera views are on the left,
+and a 3D digital twin of the room is on the right, with a figure for each person. The
+figures show position and direction, not real body poses. The list below the room shows
+which cameras (C0 to C3) see each person. The shared video is reduced to 8 frames per
+second to keep it small. Original footage (c) CVLab - EPFL.
 
 ## Desktop app
 
