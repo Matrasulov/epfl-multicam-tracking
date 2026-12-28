@@ -76,6 +76,16 @@ Best result on the 6-person sequence: **96.8% IDF1, 93.7% MOTA, 0 ID switches**,
 with 6 global IDs for 6 people. It runs at about 0.90x real time on an Apple M1
 Pro. See [Evaluation](#evaluation) and [BENCHMARK.md](BENCHMARK.md).
 
+### Full system
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/system-dark.svg">
+  <img alt="Full system in six parts. In each camera: videos are read in step, YOLO11s finds people and BoT-SORT tracks them. Where and who: a homography gives floor positions and OSNet gives appearance features. Combine the cameras: grouping, floor tracker, global ID and label check. Results: tracks CSV, evaluation, tracking video, run data and photo gallery. 3D digital twin: Depth Anything 3 measured the empty room once, the room was modeled, and ModernGL draws it. The results are shown in the digital twin video and the desktop app." src="docs/system-light.svg">
+</picture>
+
+For an interactive version with links to the code, download
+[`docs/system.html`](docs/system.html) and open it in a browser.
+
 ## Setup
 
 ```bash
@@ -205,6 +215,7 @@ The tests use made-up data, so they need no videos or weights. The exception is
 | `evaluate.py` | Accuracy against EPFL ground truth |
 | `benchmark.py` | Runs and scores all model combinations; writes `BENCHMARK.md` |
 | `tests/` | Tests for tracking, scoring, the digital twin, the gallery and the app |
+| `docs/system.html` | Interactive diagram of the full system |
 | `docs/plot_benchmark.py` | Draws the benchmark chart from `BENCHMARK.md` |
 | `Dockerfile`, `compose.yaml`, `compose.gpu.yaml` | Docker setup |
 | `requirements-app.txt` | Extra package for the desktop app |
