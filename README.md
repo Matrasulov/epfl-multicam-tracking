@@ -60,7 +60,8 @@ a 3D room model. They run directly on your computer, not in Docker.
 YOLO11s and BoT-SORT run on each camera separately. Floor position and appearance
 are then used to link the same person across cameras. Before creating a new
 global ID, the tracker checks people it already knows, including recently lost
-ones, and ignores positions outside the room.
+ones, and ignores positions outside the room. Finally, a box that clearly looks like
+another person gets that person's ID, or none. This does not change the tracks.
 
 Best result on the 6-person sequence: **96.8% IDF1, 93.7% MOTA, 0 ID switches**,
 with 6 global IDs for 6 people. It runs at about 0.90x real time on an Apple M1
@@ -147,8 +148,10 @@ machines the default scores 96.1% IDF1 and 92.4% MOTA, with 2 ID switches and 6 
 Select a combination with `--detector yolo11s|yolo26m` and
 `--reid msmt17|imagenet`. Predictions outside EPFL's labeled floor area are not
 scored. The scores measure floor positions, not the labels on the camera boxes. When
-people overlap in a view, a box can briefly show the wrong ID: roughly 3% of boxes
-on this sequence, estimated from appearance. This is one short sequence in one room. The default also gives 4 IDs for 4
+people overlap in a view, a box can briefly get the wrong ID. Each label is therefore
+checked against the person's usual appearance, which lowered wrong labels on this
+sequence from about 2.8% to 0.2% of boxes. This is an estimate from the same
+appearance features, supported by a check by eye, because EPFL does not label boxes. This is one short sequence in one room. The default also gives 4 IDs for 4
 people on the 4-person sequence, which has no ground truth. The rules against extra
 IDs were developed on these two sequences, so test them on your own footage.
 

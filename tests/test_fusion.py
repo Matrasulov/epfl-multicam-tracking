@@ -107,3 +107,47 @@ def test_crop_quality():
     ok, reason, _ = mf.evaluate_crop_quality(
         good["crop"], good["bbox"], [good["bbox"], (5, 0, 55, 120)])
     assert not ok and reason == "overlap"
+
+
+def third_camera(dets):
+    return dets + [{**d, "cam_id": 2} for d in dets if d["cam_id"] == 0]
+
+
+def near_the_other(dets):
+    """Camera 1 places person 1 (blue) where person 0 (red) stands."""
+    red = next(d for d in dets if d["track_id"] == 0)
+    return third_camera([
+        {**d, "floor": red["floor"]} if (d["cam_id"], d["track_id"]) == (1, 1) else d
+        for d in dets if (d["cam_id"], d["track_id"]) != (1, 0)])
+
+
+def test_box_in_the_wrong_group_keeps_the_right_label(fusion):
+    right = walk(fusion, 100, edit=third_camera)[-1]
+    for labels in walk(fusion, 5, start=100, edit=near_the_other):
+        assert labels[1, 1] == right[1, 1]
+        assert labels[0, 0] == right[0, 0] and labels[0, 1] == right[0, 1]
+
+
+def test_label_check_does_not_change_the_tracks(monkeypatch):
+    positions, mistakes = [], []
+    for check in (True, False):
+        fusion = make_fusion(monkeypatch)
+        if not check:
+            monkeypatch.setattr(fusion, "_check_labels", lambda labels, _: labels)
+        right = walk(fusion, 100, edit=third_camera)[-1]
+        last = walk(fusion, 5, start=100, edit=near_the_other)[-1]
+        mistakes.append(last[1, 1] != right[1, 1])
+        positions.append({t.public_global_id: t.position for t in fusion.confirmed_tracks})
+    assert positions[0] == positions[1]
+    assert mistakes == [False, True]
+
+
+def test_one_camera_never_shows_an_id_twice(fusion):
+    walk(fusion, 100)
+
+    def same_look(dets):
+        return [{**d, "crop": dets[0]["crop"]} for d in dets]
+    for labels in walk(fusion, 5, start=100, edit=same_look):
+        for cam in (0, 1):
+            shown = [g for (c, _), g in labels.items() if c == cam and g > 0]
+            assert len(shown) == len(set(shown))

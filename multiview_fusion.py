@@ -53,6 +53,13 @@ KNOWN_PERSON_MEMORY_SEC              = 10.0
 # Dormant matching (appearance only — position is stale)
 DORMANT_APPEARANCE_THRESHOLD         = 0.40   # stricter — no geometric backup
 
+# Labels of single camera boxes. Boxes are grouped by floor position only, so when
+# people are close, a box can get a neighbor's ID. Its look then shows the mistake.
+LABEL_MARGIN         = 0.10    # how much better another person's look must fit
+LABEL_HIDE_MARGIN    = 0.05    # extra margin to show no ID instead of a wrong one
+LABEL_MIN_LOOKS      = 25      # good crops needed before a person's look is trusted
+LABEL_LOOK_MEMORY    = 200     # crops averaged into a person's usual look
+
 DIAG_LOG_PROMOTION_DECISIONS = True
 DIAG_LOG_TOP_K_CANDIDATES    = 4
 
@@ -178,6 +185,7 @@ class MultiviewFusion:
         self.device = device
         self.floor_area = floor_area      # (width, height) from (0, 0), or no limit
         self._last_known: dict = {}       # (cam_id, track_id) -> time it had an ID
+        self._looks: dict = {}            # global ID -> (average feature, crops in it)
 
         print(f"[Fusion] Loading OSNet on {device}...")
         self.osnet = osnet_x1_0(reid_weights)
@@ -722,7 +730,43 @@ class MultiviewFusion:
         self._last_known.update((box, now) for box, gid in result.items() if gid > 0)
         self._prev_clusters = clusters
         self.last_dt = dt
-        return result
+        return self._check_labels(result, by_cam)
+
+    def _check_labels(self, labels, by_cam):
+        """
+        Correct boxes that clearly look like someone else, or hide their ID (-1).
+        This only changes the returned labels, never the tracks.
+        """
+        checked = dict(labels)
+        known = [g for g, (_, n) in self._looks.items() if n >= LABEL_MIN_LOOKS]
+        for cam, dets in by_cam.items():
+            dets = [d for d in dets if labels.get((cam, d["track_id"]), -1) in known
+                    and d.get("feature") is not None]
+            if not dets:
+                continue
+            # Columns: every known person, then "no ID" once for each box.
+            looks = np.array([self._looks[g][0] / np.linalg.norm(self._looks[g][0])
+                              for g in known])
+            likeness = np.array([looks @ d["feature"] for d in dets])
+            best = likeness.max(axis=1)
+            score = np.hstack([likeness, np.repeat(
+                (best - LABEL_HIDE_MARGIN)[:, None], len(dets), axis=1)])
+            for i, d in enumerate(dets):
+                score[i, known.index(labels[cam, d["track_id"]])] += LABEL_MARGIN
+            # One person appears once per camera, so all boxes are decided together.
+            for i, j in zip(*linear_sum_assignment(-score)):
+                checked[cam, dets[i]["track_id"]] = known[j] if j < len(known) else -1
+
+        for cam, dets in by_cam.items():
+            for d in dets:
+                box = (cam, d["track_id"])
+                gid = checked.get(box, -1)
+                if gid > 0 and gid == labels[box] and d["crop_is_good"] \
+                        and d.get("feature") is not None:
+                    look, n = self._looks.get(gid, (0.0, 0))
+                    n = min(n + 1, LABEL_LOOK_MEMORY)
+                    self._looks[gid] = (look + (d["feature"] - look) / n, n)
+        return checked
 
     @property
     def confirmed_tracks(self):
