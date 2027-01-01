@@ -20,6 +20,7 @@ import torch
 from ultralytics import YOLO
 
 import gallery
+import coreml_models
 import session
 from calibration import FLOOR_AREA, load_calibration, project_foot, project_point
 from multiview_fusion import AppearanceError, MultiviewFusion
@@ -79,17 +80,22 @@ class CameraState:
         self.fps = 0.0
         self._inf_times = deque(maxlen=30)
         self.model = None
+        self.device = DEVICE
 
     def record(self, elapsed):
         self._inf_times.append(elapsed)
         self.fps = 1.0 / (sum(self._inf_times) / len(self._inf_times))
 
 
-def load_yolo(name):
-    model = YOLO(str(WEIGHTS_DIR / f"{name}.pt"))
-    model.to(DEVICE)
-    dummy = np.zeros((IMGSZ, IMGSZ, 3), dtype=np.uint8)
-    model.predict(dummy, imgsz=IMGSZ, device=DEVICE,
+def load_yolo(name, device, backend="pytorch"):
+    weights = WEIGHTS_DIR / f"{name}.pt"
+    if backend == "coreml":
+        model = coreml_models.load_detector(weights)
+        dummy = np.zeros((*coreml_models.DETECTOR_SIZE, 3), dtype=np.uint8)
+    else:
+        model = YOLO(str(weights)).to(device)
+        dummy = np.zeros((IMGSZ, IMGSZ, 3), dtype=np.uint8)
+    model.predict(dummy, imgsz=IMGSZ, device=device,
                    classes=[PERSON_CLASS_ID], verbose=False)
     return model
 
@@ -266,6 +272,8 @@ def parse_args():
                     help="Ultralytics model name (default yolo11s)")
     ap.add_argument("--reid", choices=("msmt17", "imagenet"), default="msmt17",
                     help="OSNet weights (default msmt17)")
+    ap.add_argument("--backend", choices=("pytorch", "coreml"), default="pytorch",
+                    help="coreml is faster on a Mac; see optimization/README.md")
     ap.add_argument("--stride", type=int, choices=(1, 5), default=5,
                     help="process every frame or every 5th (default 5)")
     ap.add_argument("--max-frames", type=int, default=None,
@@ -305,7 +313,7 @@ def detect(state, frame, cal):
     t0 = time.perf_counter()
     result = state.model.track(
         frame, classes=[PERSON_CLASS_ID], conf=CONF, iou=IOU, imgsz=IMGSZ,
-        persist=True, tracker=TRACKER, device=DEVICE, verbose=False)[0]
+        persist=True, tracker=TRACKER, device=state.device, verbose=False)[0]
     dets = []
     if result.boxes is not None and result.boxes.id is not None:
         for box in result.boxes:
@@ -384,11 +392,15 @@ def main():
     n_frames = int(min(s.cap.get(cv2.CAP_PROP_FRAME_COUNT) for s in states))
     if args.max_frames is not None:
         n_frames = min(n_frames, args.max_frames)
-    print(f"Sequence {seq}  |  device {DEVICE}  |  stride {args.stride} "
+    # CoreML picks its own processor; the steps around it then run on the CPU.
+    coreml = args.backend == "coreml"
+    device = "cpu" if coreml else DEVICE
+    print(f"Sequence {seq}  |  device {'coreml' if coreml else device}  |  stride {args.stride} "
           f"({fps / args.stride:.1f} steps per video second)")
     for s in states:
-        s.model = load_yolo(args.detector)
-    fusion = MultiviewFusion(DEVICE, args.reid, FLOOR_AREA)
+        s.model, s.device = load_yolo(args.detector, device, args.backend), device
+    fusion = MultiviewFusion(device, args.reid, FLOOR_AREA,
+                             coreml_models.load_reid(args.reid) if coreml else None)
     bev = BirdsEyeView(BEV_W, BEV_H, FLOOR_AREA, cal)
 
     twin = None

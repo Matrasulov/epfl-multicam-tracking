@@ -186,15 +186,18 @@ class AppearanceError(RuntimeError):
 # ── Fusion ───────────────────────────────────────────────────────────────────
 class MultiviewFusion:
     def __init__(self, device: str, reid_weights: str = "msmt17",
-                 floor_area: Optional[tuple[float, float]] = None):
+                 floor_area: Optional[tuple[float, float]] = None,
+                 osnet=None):
+        """`osnet` replaces the PyTorch model, for example with a CoreML one."""
         self.device = device
         self.floor_area = floor_area      # (width, height) from (0, 0), or no limit
         self._last_known: dict = {}       # (cam_id, track_id) -> time it had an ID
         self._looks: dict = {}            # global ID -> (average feature, crops in it)
 
-        print(f"[Fusion] Loading OSNet on {device}...")
-        self.osnet = osnet_x1_0(reid_weights)
-        self.osnet.eval().to(device)
+        if osnet is None:
+            print(f"[Fusion] Loading OSNet on {device}...")
+            osnet = osnet_x1_0(reid_weights).eval().to(device)
+        self.osnet = osnet
         self.preprocess = transforms.Compose([
             transforms.Resize((OSNET_INPUT_HEIGHT, OSNET_INPUT_WIDTH)),
             transforms.ToTensor(),
