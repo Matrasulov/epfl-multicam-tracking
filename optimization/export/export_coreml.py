@@ -18,11 +18,9 @@ from ultralytics import YOLO
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from coreml_models import DETECTOR_SIZE, FEATURES, MODELS_DIR  # noqa: E402
 from osnet import osnet_x1_0  # noqa: E402
 
-MODELS_DIR = ROOT / "optimization" / "models" / "coreml"
-# Height and width. The 360x288 videos fit this without extra padding.
-DETECTOR_SIZE = (256, 320)
 REID_SIZE = (256, 128)
 PRECISIONS = {"fp16": ct.precision.FLOAT16, "fp32": ct.precision.FLOAT32}
 
@@ -64,7 +62,7 @@ def export_detector(name, precision):
         DetectorWithFeatures(name), torch.rand(shape),
         [ct.ImageType("image", shape=shape, scale=1 / 255,
                       color_layout=ct.colorlayout.RGB)],
-        ["predictions", "features_8", "features_16", "features_32"], precision)
+        ["predictions", *FEATURES], precision)
 
 
 def export_reid(weights, precision):

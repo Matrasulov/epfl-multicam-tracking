@@ -22,8 +22,8 @@ from ultralytics.utils.metrics import box_iou
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "optimization" / "export")]
 
-from export_coreml import (DETECTOR_SIZE, MODELS_DIR, REID_SIZE,  # noqa: E402
-                           DetectorWithFeatures)
+from coreml_models import DETECTOR_SIZE, FEATURES, MODELS_DIR  # noqa: E402
+from export_coreml import REID_SIZE, DetectorWithFeatures  # noqa: E402
 from osnet import osnet_x1_0  # noqa: E402
 
 # macOS 26.5 crashes when it compiles this YOLO model for the GPU.
@@ -114,7 +114,6 @@ def main():
     print(f"PyTorch {device}: YOLO {median_ms(yolo, tensors):.1f} ms, "
           f"OSNet {median_ms(osnet, crops):.1f} ms per crop\n")
 
-    names = ("predictions", "features_8", "features_16", "features_32")
     for label, unit in UNITS.items():
         det = ct.models.MLModel(
             str(MODELS_DIR / f"yolo11s_{args.precision}.mlpackage"), compute_units=unit)
@@ -136,7 +135,7 @@ def main():
                 scores += (a[good, 4] - b[j[good], 4]).abs().tolist()
             matched += hits
             extra += max(0, len(b) - hits)
-            feats += [cosine(w, got[n]) for w, n in zip(want[1:], names[1:])]
+            feats += [cosine(w, got[n]) for w, n in zip(want[1:], FEATURES)]
         same = [cosine(w, reid.predict({"crop": c})["embedding"])
                 for c, w in zip(crops, embeddings)]
         t_det = median_ms(lambda x: det.predict({"image": x}), images)
