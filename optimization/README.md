@@ -19,9 +19,8 @@ The original weights stay in `weights/`. The accuracy baseline is in
 pip install -r requirements.txt -r optimization/requirements-coreml.txt
 python optimization/export/export_coreml.py            # convert both models
 python optimization/benchmarks/compare_coreml.py       # compare the models alone
-python optimization/benchmarks/track_coreml.py --sequence 6p --no-display \
-    --output-dir outputs/opt_coreml                    # run the full tracker
-python evaluate.py --tracks outputs/opt_coreml/6p_tracks.csv
+python inference_multiview.py --sequence 6p --no-display --backend coreml
+python evaluate.py                                     # score the run
 ```
 
 Full tracker, 6-person sequence, every 5th frame, Apple M1 Pro with macOS 26.5.1,

@@ -106,6 +106,7 @@ python inference_multiview.py                              # 4 people, with prev
 python inference_multiview.py --sequence 6p --no-display   # 6 people, no window
 python inference_multiview.py --sequence 6p --digital-twin # also save a video with the 3D room
 python inference_multiview.py --sequence 6p --gallery      # also save photos of each person
+python inference_multiview.py --sequence 6p --backend coreml # faster on a Mac, see below
 python evaluate.py                                         # score the 6p run
 python benchmark.py                                        # compare all setups
 ```
@@ -116,6 +117,11 @@ Each run writes `outputs/<sequence>_output.mp4` and
 here (90.4% IDF1 instead of 96.8%), so the default is recommended. Cameras are read in lockstep and the tracker uses
 video time, so results do not depend on processing speed. CUDA, Apple MPS or CPU
 is selected automatically.
+
+On a Mac, `--backend coreml` runs the models on the Neural Engine. On an Apple M1 Pro
+the 6-person sequence then takes 49 s instead of 131 s (2.41x real time instead of
+0.90x), with 96.2% IDF1 instead of 96.8% and still no ID switches. It needs
+[a one-time model conversion](optimization/README.md#coreml-mac).
 
 ## Docker
 
@@ -213,7 +219,9 @@ The tests use made-up data, so they need no videos or weights. The exception is
 | `multiview_fusion.py` | Cross-camera association and global IDs |
 | `floor_tracker.py` | Floor-plane Kalman tracks and feature banks |
 | `calibration.py` | Homography loading and foot-point projection |
+| `coreml_models.py` | CoreML versions of both models, for `--backend coreml` |
 | `osnet.py` | OSNet re-identification model |
+| `optimization/` | Model conversion and speed comparisons |
 | `evaluate.py` | Accuracy against EPFL ground truth |
 | `benchmark.py` | Runs and scores all model combinations; writes `BENCHMARK.md` |
 | `tests/` | Tests for tracking, scoring, the digital twin, the gallery and the app |
