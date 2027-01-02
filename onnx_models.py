@@ -6,6 +6,7 @@ GPU if onnxruntime-gpu is installed, otherwise the CPU.
 """
 from pathlib import Path
 
+import numpy as np
 import torch
 from ultralytics import YOLO
 
@@ -13,6 +14,7 @@ from coreml_models import send_features
 
 ROOT = Path(__file__).resolve().parent
 MODELS_DIR = ROOT / "optimization" / "models" / "onnx"
+GPU_BATCH = 16                       # crops that OSNet always gets on a GPU
 
 
 def load(name):
@@ -50,5 +52,20 @@ def load_detector(weights):
 def load_reid(weights):
     """Replacement for OSNet: a batch of crops in, a batch of embeddings out."""
     session = load(f"osnet_x1_0_{weights}")
-    return lambda crops: torch.from_numpy(
-        session.run(None, {"crops": crops.numpy()})[0])
+
+    def embed(crops):
+        return session.run(None, {"crops": crops})[0]
+
+    def embed_fixed(crops):
+        # On a GPU, each new batch size makes ONNX Runtime search for the fastest
+        # convolutions again, which takes seconds. So the size never changes.
+        out = []
+        for start in range(0, len(crops), GPU_BATCH):
+            part = crops[start:start + GPU_BATCH]
+            full = np.zeros((GPU_BATCH, *crops.shape[1:]), crops.dtype)
+            full[:len(part)] = part
+            out.append(embed(full)[:len(part)])
+        return np.concatenate(out)
+
+    run = embed_fixed if "CUDAExecutionProvider" in session.get_providers() else embed
+    return lambda crops: torch.from_numpy(run(crops.numpy()))
