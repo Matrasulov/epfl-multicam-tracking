@@ -1,7 +1,7 @@
 """
-Compare the CoreML or ONNX models with the PyTorch originals on real video frames.
+Compare the converted models with the PyTorch originals on real video frames.
 
-Usage: python optimization/benchmarks/compare_models.py coreml|onnx
+Usage: python optimization/benchmarks/compare_models.py coreml|onnx|tensorrt
 
 Checks that both give the same boxes, features and embeddings, and times the
 models alone. It does not measure tracking accuracy.
@@ -23,6 +23,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "optimization" / "export")]
 
 import coreml_models  # noqa: E402
 import onnx_models  # noqa: E402
+import tensorrt_models  # noqa: E402
 from coreml_models import DETECTOR_SIZE, FEATURES  # noqa: E402
 from detector import DetectorWithFeatures  # noqa: E402
 from osnet import osnet_x1_0  # noqa: E402
@@ -118,11 +119,23 @@ def onnx_calls(precision):
            lambda c: reid.run(None, {"crops": c})[0])
 
 
+def tensorrt_calls(precision):
+    det = tensorrt_models.load("yolo11s", precision)
+    reid = tensorrt_models.load("osnet_x1_0_msmt17", precision)
+
+    def run(engine, x, names):
+        out = engine(torch.from_numpy(x).cuda())
+        return [out[n].cpu().numpy() for n in names]
+
+    yield (f"TensorRT {precision}", lambda x: run(det, x, ("predictions", *FEATURES)),
+           lambda c: run(reid, c, ("embeddings",))[0])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    ap.add_argument("backend", choices=("coreml", "onnx"))
+    ap.add_argument("backend", choices=("coreml", "onnx", "tensorrt"))
     ap.add_argument("--precision", choices=("fp16", "fp32"), default="fp16",
-                    help="CoreML only")
+                    help="CoreML and TensorRT only")
     ap.add_argument("--frames", type=int, default=15, help="frames per camera")
     args = ap.parse_args()
 
@@ -152,7 +165,8 @@ def main():
                   torch_call(DetectorWithFeatures("yolo11s").to(gpu), gpu),
                   torch_call(osnet_x1_0("msmt17").eval().to(gpu), gpu))
 
-    calls = coreml_calls if args.backend == "coreml" else onnx_calls
+    calls = {"coreml": coreml_calls, "onnx": onnx_calls,
+             "tensorrt": tensorrt_calls}[args.backend]
     for label, detect, embed in calls(args.precision):
         people = matched = extra = 0
         ious, scores, feats = [], [], []
