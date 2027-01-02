@@ -21,6 +21,7 @@ from ultralytics import YOLO
 
 import gallery
 import coreml_models
+import onnx_models
 import session
 from calibration import FLOOR_AREA, load_calibration, project_foot, project_point
 from multiview_fusion import AppearanceError, MultiviewFusion
@@ -87,14 +88,18 @@ class CameraState:
         self.fps = 1.0 / (sum(self._inf_times) / len(self._inf_times))
 
 
+# Modules that replace PyTorch for both models
+BACKENDS = {"coreml": coreml_models, "onnx": onnx_models}
+
+
 def load_yolo(name, device, backend="pytorch"):
     weights = WEIGHTS_DIR / f"{name}.pt"
-    if backend == "coreml":
-        model = coreml_models.load_detector(weights)
-        dummy = np.zeros((*coreml_models.DETECTOR_SIZE, 3), dtype=np.uint8)
+    if backend in BACKENDS:
+        model = BACKENDS[backend].load_detector(weights)
     else:
         model = YOLO(str(weights)).to(device)
-        dummy = np.zeros((IMGSZ, IMGSZ, 3), dtype=np.uint8)
+    # CoreML accepts only this size.
+    dummy = np.zeros((*coreml_models.DETECTOR_SIZE, 3), dtype=np.uint8)
     model.predict(dummy, imgsz=IMGSZ, device=device,
                    classes=[PERSON_CLASS_ID], verbose=False)
     return model
@@ -272,8 +277,8 @@ def parse_args():
                     help="Ultralytics model name (default yolo11s)")
     ap.add_argument("--reid", choices=("msmt17", "imagenet"), default="msmt17",
                     help="OSNet weights (default msmt17)")
-    ap.add_argument("--backend", choices=("pytorch", "coreml"), default="pytorch",
-                    help="coreml is faster on a Mac; see optimization/README.md")
+    ap.add_argument("--backend", choices=("pytorch", *BACKENDS), default="pytorch",
+                    help="coreml is the fastest on a Mac; see optimization/README.md")
     ap.add_argument("--stride", type=int, choices=(1, 5), default=5,
                     help="process every frame or every 5th (default 5)")
     ap.add_argument("--max-frames", type=int, default=None,
@@ -392,15 +397,15 @@ def main():
     n_frames = int(min(s.cap.get(cv2.CAP_PROP_FRAME_COUNT) for s in states))
     if args.max_frames is not None:
         n_frames = min(n_frames, args.max_frames)
-    # CoreML picks its own processor; the steps around it then run on the CPU.
-    coreml = args.backend == "coreml"
-    device = "cpu" if coreml else DEVICE
-    print(f"Sequence {seq}  |  device {'coreml' if coreml else device}  |  stride {args.stride} "
+    # Other backends pick their own processor; the steps around them use the CPU.
+    backend = BACKENDS.get(args.backend)
+    device = "cpu" if backend else DEVICE
+    print(f"Sequence {seq}  |  device {args.backend if backend else device}  |  stride {args.stride} "
           f"({fps / args.stride:.1f} steps per video second)")
     for s in states:
         s.model, s.device = load_yolo(args.detector, device, args.backend), device
     fusion = MultiviewFusion(device, args.reid, FLOOR_AREA,
-                             coreml_models.load_reid(args.reid) if coreml else None)
+                             backend.load_reid(args.reid) if backend else None)
     bev = BirdsEyeView(BEV_W, BEV_H, FLOOR_AREA, cal)
 
     twin = None
