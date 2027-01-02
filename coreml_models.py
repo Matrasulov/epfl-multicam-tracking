@@ -33,7 +33,7 @@ def load(name, precision="fp16"):
 
 def send_features(head, features):
     """Give the feature maps to the hooks on YOLO's last layer, for BoT-SORT."""
-    features = [torch.from_numpy(f) for f in features]
+    features = [torch.as_tensor(f) for f in features]
     for hook in list(head._forward_pre_hooks.values()):
         hook(head, (features,))
 
