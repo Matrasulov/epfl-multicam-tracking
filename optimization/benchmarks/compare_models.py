@@ -1,7 +1,7 @@
 """
-Compare the CoreML models with the PyTorch originals on real video frames.
+Compare the CoreML or ONNX models with the PyTorch originals on real video frames.
 
-Usage: python optimization/benchmarks/compare_coreml.py [--precision fp16]
+Usage: python optimization/benchmarks/compare_models.py coreml|onnx
 
 Checks that both give the same boxes, features and embeddings, and times the
 models alone. It does not measure tracking accuracy.
@@ -11,7 +11,6 @@ import sys
 import time
 from pathlib import Path
 
-import coremltools as ct
 import cv2
 import numpy as np
 import torch
@@ -22,13 +21,13 @@ from ultralytics.utils.metrics import box_iou
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "optimization" / "export")]
 
-from coreml_models import DETECTOR_SIZE, FEATURES, MODELS_DIR  # noqa: E402
-from export_coreml import REID_SIZE, DetectorWithFeatures  # noqa: E402
+import coreml_models  # noqa: E402
+import onnx_models  # noqa: E402
+from coreml_models import DETECTOR_SIZE, FEATURES  # noqa: E402
+from detector import DetectorWithFeatures  # noqa: E402
 from osnet import osnet_x1_0  # noqa: E402
 
-# macOS 26.5 crashes when it compiles this YOLO model for the GPU.
-UNITS = {"CPU": ct.ComputeUnit.CPU_ONLY,
-         "CPU + Neural Engine": ct.ComputeUnit.CPU_AND_NE}
+REID_SIZE = (256, 128)
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 STD = np.array([0.229, 0.224, 0.225], np.float32)
 
@@ -57,7 +56,8 @@ def crop_input(frame, box):
     if min(crop.shape[:2]) < 10:
         return None
     crop = cv2.resize(crop, REID_SIZE[::-1]).astype(np.float32) / 255
-    return ((crop - MEAN) / STD).transpose(2, 0, 1)[None]
+    # PyTorch on MPS gives wrong results for arrays in another memory order.
+    return np.ascontiguousarray(((crop - MEAN) / STD).transpose(2, 0, 1)[None])
 
 
 def cosine(a, b):
@@ -85,46 +85,80 @@ def median_ms(call, inputs, warmup=10, rounds=3):
 def torch_call(model, device):
     def call(x):
         with torch.inference_mode():
-            # PyTorch on MPS gives wrong results for arrays in another memory order.
-            out = model(torch.from_numpy(np.ascontiguousarray(x)).to(device))
+            out = model(torch.from_numpy(x).to(device))
             out = out if isinstance(out, tuple) else (out,)
             return [o.cpu().numpy() for o in out]
     return call
 
 
+def coreml_calls(precision):
+    """(label, detector, OSNet) for each processor; both take the PyTorch input."""
+    import coremltools as ct
+    det_path, reid_path = (
+        coreml_models.MODELS_DIR / f"{name}_{precision}.mlpackage"
+        for name in ("yolo11s", "osnet_x1_0_msmt17"))
+    # macOS 26.5 crashes when it compiles this YOLO model for the GPU.
+    for label, unit in (("CoreML, CPU", ct.ComputeUnit.CPU_ONLY),
+                        ("CoreML, Neural Engine", ct.ComputeUnit.CPU_AND_NE)):
+        det = ct.models.MLModel(str(det_path), compute_units=unit)
+        reid = ct.models.MLModel(str(reid_path), compute_units=unit)
+
+        def detect(x, det=det):
+            pixels = (x[0].transpose(1, 2, 0) * 255).round().astype(np.uint8)
+            out = det.predict({"image": Image.fromarray(pixels)})
+            return [out[n] for n in ("predictions", *FEATURES)]
+
+        yield label, detect, lambda c, reid=reid: reid.predict({"crop": c})["embedding"]
+
+
+def onnx_calls(precision):
+    det, reid = onnx_models.load("yolo11s"), onnx_models.load("osnet_x1_0_msmt17")
+    provider = det.get_providers()[0].removesuffix("ExecutionProvider")
+    yield (f"ONNX Runtime, {provider}", lambda x: det.run(None, {"image": x}),
+           lambda c: reid.run(None, {"crops": c})[0])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
-    ap.add_argument("--precision", choices=("fp16", "fp32"), default="fp16")
+    ap.add_argument("backend", choices=("coreml", "onnx"))
+    ap.add_argument("--precision", choices=("fp16", "fp32"), default="fp16",
+                    help="CoreML only")
     ap.add_argument("--frames", type=int, default=15, help="frames per camera")
     args = ap.parse_args()
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
 
     frames = sample_frames(args.frames)
-    images = [Image.fromarray(f) for f in frames]
-    tensors = [f.astype(np.float32).transpose(2, 0, 1)[None] / 255 for f in frames]
-    yolo = torch_call(DetectorWithFeatures("yolo11s").to(device), device)
-    osnet = torch_call(osnet_x1_0("msmt17").eval().to(device), device)
+    tensors = [np.ascontiguousarray(f.astype(np.float32).transpose(2, 0, 1)[None] / 255)
+               for f in frames]
+    # The reference runs on the CPU, where PyTorch is the most exact.
+    yolo = torch_call(DetectorWithFeatures("yolo11s"), "cpu")
+    osnet = torch_call(osnet_x1_0("msmt17").eval(), "cpu")
     expected = [yolo(t) for t in tensors]
     crops = [c for f, e in zip(frames, expected) for b in boxes_of(e[0])
              if (c := crop_input(f, b[:4])) is not None]
-    embeddings = [osnet(c)[0] for c in crops]
     if not crops:
         raise SystemExit("The original detector found no people, nothing to compare")
-    print(f"{len(frames)} frames, {len(crops)} person crops, {args.precision}\n")
-    print(f"PyTorch {device}: YOLO {median_ms(yolo, tensors):.1f} ms, "
-          f"OSNet {median_ms(osnet, crops):.1f} ms per crop\n")
+    embeddings = [osnet(c)[0] for c in crops]
+    print(f"{len(frames)} frames, {len(crops)} person crops\n")
 
-    for label, unit in UNITS.items():
-        det = ct.models.MLModel(
-            str(MODELS_DIR / f"yolo11s_{args.precision}.mlpackage"), compute_units=unit)
-        reid = ct.models.MLModel(
-            str(MODELS_DIR / f"osnet_x1_0_msmt17_{args.precision}.mlpackage"),
-            compute_units=unit)
+    def show_time(label, detect, embed):
+        print(f"{label}: YOLO {median_ms(detect, tensors):.1f} ms, "
+              f"OSNet {median_ms(embed, crops):.1f} ms per crop")
+
+    show_time("PyTorch, CPU", yolo, osnet)
+    gpu = ("mps" if torch.backends.mps.is_available() else
+           "cuda" if torch.cuda.is_available() else None)
+    if gpu:
+        show_time(f"PyTorch, {gpu}",
+                  torch_call(DetectorWithFeatures("yolo11s").to(gpu), gpu),
+                  torch_call(osnet_x1_0("msmt17").eval().to(gpu), gpu))
+
+    calls = coreml_calls if args.backend == "coreml" else onnx_calls
+    for label, detect, embed in calls(args.precision):
         people = matched = extra = 0
         ious, scores, feats = [], [], []
-        for image, want in zip(images, expected):
-            got = det.predict({"image": image})
-            a, b = boxes_of(want[0]), boxes_of(got["predictions"])
+        for x, want in zip(tensors, expected):
+            got = detect(x)
+            a, b = boxes_of(want[0]), boxes_of(got[0])
             people += len(a)
             hits = 0
             if len(a) and len(b):
@@ -135,16 +169,15 @@ def main():
                 scores += (a[good, 4] - b[j[good], 4]).abs().tolist()
             matched += hits
             extra += max(0, len(b) - hits)
-            feats += [cosine(w, got[n]) for w, n in zip(want[1:], FEATURES)]
-        same = [cosine(w, reid.predict({"crop": c})["embedding"])
-                for c, w in zip(crops, embeddings)]
-        t_det = median_ms(lambda x: det.predict({"image": x}), images)
-        t_reid = median_ms(lambda x: reid.predict({"crop": x}), crops)
-        print(f"{label}: YOLO {t_det:.1f} ms, OSNet {t_reid:.1f} ms per crop")
+            feats += [cosine(w, g) for w, g in zip(want[1:], got[1:])]
+        if not ious:
+            raise SystemExit(f"{label}: no box matches the original")
+        same = [cosine(w, embed(c)) for c, w in zip(crops, embeddings)]
+        show_time(label, detect, embed)
         print(f"  boxes matched {matched}/{people}, extra {extra}, "
               f"mean IoU {np.mean(ious):.4f}, max score change {max(scores):.4f}")
         print(f"  lowest similarity: features {min(feats):.4f}, "
-              f"embeddings {min(same):.4f} (median {np.median(same):.4f})\n")
+              f"embeddings {min(same):.4f} (median {np.median(same):.4f})")
 
 
 if __name__ == "__main__":
