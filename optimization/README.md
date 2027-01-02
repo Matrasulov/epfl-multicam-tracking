@@ -18,7 +18,7 @@ The original weights stay in `weights/`. The accuracy baseline is in
 ```bash
 pip install -r requirements.txt -r optimization/requirements-coreml.txt
 python optimization/export/export_coreml.py            # convert both models
-python optimization/benchmarks/compare_coreml.py       # compare the models alone
+python optimization/benchmarks/compare_models.py coreml # compare the models alone
 python inference_multiview.py --sequence 6p --no-display --backend coreml
 python evaluate.py                                     # score the run
 ```
@@ -48,3 +48,26 @@ is lower than in this table.
   compiles this YOLO model for the GPU.
 - Only YOLO11s is supported. YOLO26 has no separate NMS step.
 - The input size is fixed for 360x288 videos.
+
+## ONNX (any computer)
+
+```bash
+pip install -r requirements.txt -r optimization/requirements-onnx.txt
+python optimization/export/export_onnx.py              # convert both models
+python optimization/benchmarks/compare_models.py onnx  # compare the models alone
+python inference_multiview.py --sequence 6p --no-display --backend onnx
+python evaluate.py                                     # score the run
+```
+
+With ONNX Runtime on the CPU of the same M1 Pro, the full tracker takes 129 s and
+scores the same as PyTorch: 96.8% IDF1, 93.7% MOTA, 0 ID switches and 6 IDs.
+
+| Models alone, on the CPU | YOLO11s, one frame | OSNet, one person |
+|---|---|---|
+| PyTorch | 37.2 ms | 23.2 ms |
+| ONNX Runtime | 18.1 ms | 9.4 ms |
+
+- On a Mac, CoreML is faster. ONNX is for computers without a supported GPU, and a
+  step towards TensorRT.
+- Any video size works, and OSNet takes all people of a step at once.
+- An NVIDIA GPU is used if `onnxruntime-gpu` is installed (not tested yet).

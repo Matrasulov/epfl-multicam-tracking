@@ -123,6 +123,10 @@ the 6-person sequence then takes 49 s instead of 131 s (2.41x real time instead 
 0.90x), with 96.2% IDF1 instead of 96.8% and still no ID switches. It needs
 [a one-time model conversion](optimization/README.md#coreml-mac).
 
+`--backend onnx` runs the models with ONNX Runtime, for computers without a supported
+GPU. It gives the same scores as PyTorch; see
+[the setup](optimization/README.md#onnx-any-computer).
+
 ## Docker
 
 ```bash
@@ -220,6 +224,7 @@ The tests use made-up data, so they need no videos or weights. The exception is
 | `floor_tracker.py` | Floor-plane Kalman tracks and feature banks |
 | `calibration.py` | Homography loading and foot-point projection |
 | `coreml_models.py` | CoreML versions of both models, for `--backend coreml` |
+| `onnx_models.py` | ONNX versions of both models, for `--backend onnx` |
 | `osnet.py` | OSNet re-identification model |
 | `optimization/` | Model conversion and speed comparisons |
 | `evaluate.py` | Accuracy against EPFL ground truth |
