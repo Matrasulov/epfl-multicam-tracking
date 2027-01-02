@@ -23,6 +23,7 @@ import gallery
 import coreml_models
 import onnx_models
 import session
+import tensorrt_models
 from calibration import FLOOR_AREA, load_calibration, project_foot, project_point
 from multiview_fusion import AppearanceError, MultiviewFusion
 
@@ -89,7 +90,8 @@ class CameraState:
 
 
 # Modules that replace PyTorch for both models
-BACKENDS = {"coreml": coreml_models, "onnx": onnx_models}
+BACKENDS = {"coreml": coreml_models, "onnx": onnx_models,
+            "tensorrt": tensorrt_models}
 
 
 def load_yolo(name, device, backend="pytorch"):
@@ -278,7 +280,7 @@ def parse_args():
     ap.add_argument("--reid", choices=("msmt17", "imagenet"), default="msmt17",
                     help="OSNet weights (default msmt17)")
     ap.add_argument("--backend", choices=("pytorch", *BACKENDS), default="pytorch",
-                    help="coreml is the fastest on a Mac; see optimization/README.md")
+                    help="coreml for Macs, tensorrt for NVIDIA; see optimization/README.md")
     ap.add_argument("--stride", type=int, choices=(1, 5), default=5,
                     help="process every frame or every 5th (default 5)")
     ap.add_argument("--max-frames", type=int, default=None,
@@ -397,9 +399,9 @@ def main():
     n_frames = int(min(s.cap.get(cv2.CAP_PROP_FRAME_COUNT) for s in states))
     if args.max_frames is not None:
         n_frames = min(n_frames, args.max_frames)
-    # Other backends pick their own processor; the steps around them use the CPU.
+    # CoreML and ONNX Runtime take images from the CPU and pick their own processor.
     backend = BACKENDS.get(args.backend)
-    device = "cpu" if backend else DEVICE
+    device = getattr(backend, "DEVICE", "cpu") if backend else DEVICE
     print(f"Sequence {seq}  |  device {args.backend if backend else device}  |  stride {args.stride} "
           f"({fps / args.stride:.1f} steps per video second)")
     for s in states:
