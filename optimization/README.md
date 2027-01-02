@@ -70,4 +70,47 @@ scores the same as PyTorch: 96.8% IDF1, 93.7% MOTA, 0 ID switches and 6 IDs.
 - On a Mac, CoreML is faster. ONNX is for computers without a supported GPU, and a
   step towards TensorRT.
 - Any video size works, and OSNet takes all people of a step at once.
-- An NVIDIA GPU is used if `onnxruntime-gpu` is installed (not tested yet).
+- An NVIDIA GPU is used if `onnxruntime-gpu` is installed. OSNet then always gets 16
+  images at once, because ONNX Runtime spends seconds on tuning for each new batch
+  size. The full tracker is not faster than PyTorch there; see below.
+
+## TensorRT (NVIDIA GPU)
+
+Run everything on the computer that will use the engines:
+
+```bash
+pip install -r requirements.txt -r optimization/requirements-tensorrt.txt
+python optimization/export/export_onnx.py
+python optimization/export/export_tensorrt.py              # build both engines
+python optimization/benchmarks/compare_models.py tensorrt  # compare the models alone
+python inference_multiview.py --sequence 6p --no-display --backend tensorrt
+python evaluate.py                                         # score the run
+```
+
+RTX 5090, TensorRT 11.2, PyTorch 2.13. Models alone, median time per call including
+the transfer of data:
+
+| Models | YOLO11s, one frame | OSNet, one person |
+|---|---|---|
+| PyTorch (CUDA) | 3.3 ms | 4.5 ms |
+| ONNX Runtime (CUDA) | 2.1 ms | 1.8 ms |
+| TensorRT FP32 | 1.4 ms | 0.8 ms |
+| TensorRT FP16 | 0.9 ms | 0.7 ms |
+
+Full tracker, 6-person sequence, every 5th frame, median of three runs on a server
+whose CPU was also busy with other work:
+
+| Models | Time | IDF1 | MOTA | ID switches | IDs |
+|---|---|---|---|---|---|
+| PyTorch (CUDA) | 54 s | 96.1% | 92.4% | 0 | 6 |
+| ONNX Runtime (CUDA) | 60 s | 96.6% | 93.3% | 0 | 6 |
+| TensorRT FP16 | 43 s | 96.8% | 93.7% | 0 | 7 |
+
+- The full tracker gains much less than the models, because most of the time goes to
+  steps on the CPU: camera motion estimation in BoT-SORT, preparing the crops and
+  writing the video.
+- TensorRT creates a seventh ID in the last four steps of the video, in every run and
+  also with FP32.
+- An engine works only with the GPU type and TensorRT version that built it.
+- TensorRT 11 takes the precision from the model, so ModelOpt first converts the ONNX
+  file to FP16.

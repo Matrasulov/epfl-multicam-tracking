@@ -127,6 +127,10 @@ the 6-person sequence then takes 49 s instead of 131 s (2.41x real time instead 
 GPU. It gives the same scores as PyTorch; see
 [the setup](optimization/README.md#onnx-any-computer).
 
+`--backend tensorrt` is for NVIDIA GPUs. On an RTX 5090 the models alone run 4 to 6
+times faster than with PyTorch, and the whole tracker 1.3 times, because the rest runs
+on the CPU. See [the setup and limits](optimization/README.md#tensorrt-nvidia-gpu).
+
 ## Docker
 
 ```bash
@@ -225,6 +229,7 @@ The tests use made-up data, so they need no videos or weights. The exception is
 | `calibration.py` | Homography loading and foot-point projection |
 | `coreml_models.py` | CoreML versions of both models, for `--backend coreml` |
 | `onnx_models.py` | ONNX versions of both models, for `--backend onnx` |
+| `tensorrt_models.py` | TensorRT versions of both models, for `--backend tensorrt` |
 | `osnet.py` | OSNet re-identification model |
 | `optimization/` | Model conversion and speed comparisons |
 | `evaluate.py` | Accuracy against EPFL ground truth |
