@@ -13,37 +13,16 @@ from pathlib import Path
 
 import coremltools as ct
 import torch
-from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(Path(__file__).resolve().parent)]
 
 from coreml_models import DETECTOR_SIZE, FEATURES, MODELS_DIR  # noqa: E402
+from detector import DetectorWithFeatures  # noqa: E402
 from osnet import osnet_x1_0  # noqa: E402
 
 REID_SIZE = (256, 128)
 PRECISIONS = {"fp16": ct.precision.FLOAT16, "fp32": ct.precision.FLOAT32}
-
-
-class DetectorWithFeatures(torch.nn.Module):
-    """YOLO that returns its predictions and the inputs of its last layer."""
-    def __init__(self, name):
-        super().__init__()
-        self.net = YOLO(str(ROOT / "weights" / f"{name}.pt")).model.float().eval()
-        self.net.fuse()
-        head = self.net.model[-1]
-        if head.end2end:
-            raise SystemExit(f"{name} has no separate NMS step and is not supported")
-        head.export, head.format = True, "coreml"
-        self.features = ()
-        head.register_forward_pre_hook(self._keep)
-
-    def _keep(self, module, inputs):
-        self.features = tuple(inputs[0])
-
-    def forward(self, x):
-        predictions = self.net(x)
-        return (predictions, *self.features)
 
 
 def convert(model, example, inputs, outputs, precision):

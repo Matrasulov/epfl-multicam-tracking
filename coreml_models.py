@@ -31,19 +31,21 @@ def load(name, precision="fp16"):
     return ct.models.MLModel(str(path), compute_units=ct.ComputeUnit.CPU_AND_NE)
 
 
+def send_features(head, features):
+    """Give the feature maps to the hooks on YOLO's last layer, for BoT-SORT."""
+    features = [torch.from_numpy(f) for f in features]
+    for hook in list(head._forward_pre_hooks.values()):
+        hook(head, (features,))
+
+
 def predict_boxes(coreml, head, x):
-    """
-    Run the detector on one Ultralytics input tensor. The feature maps go to the
-    hooks on YOLO's last layer, where BoT-SORT looks for them.
-    """
+    """Run the detector on one Ultralytics input tensor."""
     if tuple(x.shape) != (1, 3, *DETECTOR_SIZE):
         raise ValueError(f"The CoreML detector needs input {(1, 3, *DETECTOR_SIZE)}, "
                          f"not {tuple(x.shape)}. Use --backend pytorch for this video.")
     pixels = (x[0].permute(1, 2, 0).numpy() * 255).round().astype(np.uint8)
     out = coreml.predict({"image": Image.fromarray(pixels)})
-    features = [torch.from_numpy(out[name]) for name in FEATURES]
-    for hook in list(head._forward_pre_hooks.values()):
-        hook(head, (features,))
+    send_features(head, [out[name] for name in FEATURES])
     return torch.from_numpy(out["predictions"])
 
 
